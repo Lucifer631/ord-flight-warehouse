@@ -1,0 +1,51 @@
+table SourceQuality
+	isHidden
+	lineageTag: 6d2c8c4a-e3b1-57af-900d-0ff0a504c261
+
+	measure 全国原始航段 = SUM(SourceQuality[SourceRows])
+		formatString: #,0
+		displayFolder: 源数据质量
+		lineageTag: 465ccb4c-2f15-5cca-84c2-861a22c4f013
+
+	measure 全国时间核验冲突 = SUM(SourceQuality[TimeConflictRows])
+		formatString: #,0
+		displayFolder: 源数据质量
+		lineageTag: 1c4feca8-ce3d-5b9e-a446-1f2ceff5e1c3
+
+	column SourceRows
+		dataType: int64
+		isHidden
+		lineageTag: 65a1137d-7493-58c0-aba1-78cd1f35d196
+		summarizeBy: none
+		sourceColumn: SourceRows
+
+	column TrustedRows
+		dataType: int64
+		isHidden
+		lineageTag: eff004a7-b6bf-5d6b-bd68-17b5642e02bc
+		summarizeBy: none
+		sourceColumn: TrustedRows
+
+	column TimeConflictRows
+		dataType: int64
+		isHidden
+		lineageTag: c64c9765-1c38-593f-beb0-dcde2c29b283
+		summarizeBy: none
+		sourceColumn: TimeConflictRows
+
+	column MonthKey
+		dataType: string
+		isHidden
+		lineageTag: a30995d2-84e9-530f-b0ba-292c81ff0aa1
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	partition SourceQuality = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="ord_v3_source_quality"]}[Data]
+				in
+				    Source
+

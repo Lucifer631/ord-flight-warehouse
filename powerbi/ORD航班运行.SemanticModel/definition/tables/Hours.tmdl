@@ -1,0 +1,25 @@
+table Hours
+	lineageTag: 6b7cdd45-8b6c-5377-9b4e-367600861cf7
+
+	column Hour
+		dataType: int64
+		isHidden
+		lineageTag: 85d79d3b-bfb1-47a8-9a06-c01603d16e43
+		summarizeBy: none
+		sourceColumn: Hour
+
+	column Label
+		dataType: string
+		lineageTag: 5badd3ac-160a-4f36-bf41-8c861357b745
+		summarizeBy: none
+		sourceColumn: Label
+		sortByColumn: Hour
+
+	partition Hours = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromColumns({{0..23}, List.Transform({0..23}, each Text.PadStart(Text.From(_), 2, "0") & "时")}, type table [Hour=Int64.Type, Label=text])
+				in
+				    Source
+

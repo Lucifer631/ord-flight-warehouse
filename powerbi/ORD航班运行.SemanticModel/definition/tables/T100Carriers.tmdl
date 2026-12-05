@@ -1,0 +1,31 @@
+table T100Carriers
+	lineageTag: 80c3d4ff-f3a2-59a4-8c22-17e8f51fdc6c
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		lineageTag: 8733a30e-1d11-580a-80c3-bea0def43ff7
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column CarrierCode
+		dataType: string
+		lineageTag: b0240555-f716-5ee5-a827-35d32b05f3ec
+		summarizeBy: none
+		sourceColumn: CarrierCode
+
+	column CarrierLabel
+		dataType: string
+		lineageTag: 9582ef1a-502c-5ed9-a702-141b32051cea
+		summarizeBy: none
+		sourceColumn: CarrierLabel
+
+	partition T100Carriers = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="pbi_t100_v2_carriers"]}[Data]
+				in
+				    Source
+

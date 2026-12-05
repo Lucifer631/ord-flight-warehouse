@@ -1,0 +1,26 @@
+{
+  "monthly_equals_original_full_baseline": true,
+  "unselected_months_unchanged": true,
+  "idempotent": true,
+  "rollback_after_delete": true,
+  "monthly_equals_all_month_publication": true,
+  "cross_month_into_march": 205,
+  "fingerprints": {
+    "dws.ord_v3_operations": {
+      "rows": 24269,
+      "sha256": "fd9183e579045f3765b082f2d461ec9385ec22cd253e7d7464e1dab8ca85d5c7"
+    },
+    "dws.ord_v3_connections": {
+      "rows": 71236,
+      "sha256": "197b01380a80c6d96a7e6cfaca5417369f3c6bcec6028803c8387bce5a22f52c"
+    },
+    "dws.ord_v3_source_quality": {
+      "rows": 3,
+      "sha256": "bd683c5147facab82e28e231176c10a739420cb3fe7435c2e5258bf06fc04354"
+    },
+    "dws.t100_v2_report_routes": {
+      "rows": 3114,
+      "sha256": "b4037d31df4366c92aeeb8a42b916444156c3d6e6d29a99436f5922eba641565"
+    }
+  }
+}

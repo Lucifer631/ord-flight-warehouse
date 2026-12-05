@@ -1,0 +1,35 @@
+table ReportMonth
+	lineageTag: 6a47ceda-f4a5-5420-90a4-62de5850ac19
+
+	column MonthKey
+		dataType: string
+		isHidden
+		lineageTag: b3f25539-adb4-5348-978e-c3856c117da6
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	column MonthLabel
+		dataType: string
+		lineageTag: ee595ae1-f910-57bd-a6af-532e3188c1d7
+		summarizeBy: none
+		sourceColumn: MonthLabel
+		sortByColumn: MonthKey
+
+	column DefaultPairID
+		dataType: string
+		isHidden
+		lineageTag: 3aead2f2-2f5a-5130-90f5-0a19c371040a
+		summarizeBy: none
+		sourceColumn: DefaultPairID
+
+	partition ReportMonth = m
+		mode: import
+		source =
+				let
+				    Months = Table.Distinct(Table.SelectColumns(Calendar, {"MonthKey"})),
+				    Labels = Table.AddColumn(Months, "MonthLabel", each Text.Start([MonthKey], 4) & "年" & Text.End([MonthKey], 2) & "月", type text),
+				    Examples = [#"2025-02" = "1000031-86724", #"2025-03" = "441609-350794", #"2025-04" = "1007433-354751"],
+				    WithDefault = Table.AddColumn(Labels, "DefaultPairID", each Record.FieldOrDefault(Examples, [MonthKey], null), type nullable text)
+				in
+				    WithDefault
+

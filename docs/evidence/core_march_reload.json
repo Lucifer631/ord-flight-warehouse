@@ -1,0 +1,149 @@
+{
+  "batch_id": 5,
+  "database": "FlightDW_ORD_Dev",
+  "server": ".",
+  "loaded_months": [
+    "2025-03"
+  ],
+  "elapsed_seconds": 336.3,
+  "input_sha256": "e992b4cfbffc0f0a7dafdd441a9ba4c2597ef5a73c7bd08f6b3d69914e222ca0",
+  "rerun_matches_previous": true,
+  "verification": {
+    "counts": {
+      "ods.flight_raw": 1689706,
+      "ods.connection_result": 597566,
+      "dwd.dim_date": 91,
+      "dwd.dim_airport": 333,
+      "dwd.dim_airline": 14,
+      "dwd.fact_flight": 1689706,
+      "dwd.fact_connection": 597566,
+      "dws.flight_daily": 1369168,
+      "dws.connection_daily": 239458
+    },
+    "monthly_flights": [
+      {
+        "source_month": "2025-02",
+        "rows": 504884,
+        "cancelled": 7405,
+        "diverted": 1003,
+        "trusted": 496469,
+        "signed_arrival_delay_sum": 2839311,
+        "missing_arrival_date": 9
+      },
+      {
+        "source_month": "2025-03",
+        "rows": 600872,
+        "cancelled": 6923,
+        "diverted": 1648,
+        "trusted": 592246,
+        "signed_arrival_delay_sum": 3228954,
+        "missing_arrival_date": 45
+      },
+      {
+        "source_month": "2025-04",
+        "rows": 583950,
+        "cancelled": 4914,
+        "diverted": 1306,
+        "trusted": 577726,
+        "signed_arrival_delay_sum": 3272420,
+        "missing_arrival_date": 6
+      }
+    ],
+    "march_connection_status": [
+      {
+        "status": "actual_time_inversion",
+        "rows": 1
+      },
+      {
+        "status": "airport_mismatch",
+        "rows": 9084
+      },
+      {
+        "status": "gap_too_long",
+        "rows": 8135
+      },
+      {
+        "status": "intervening_abnormal_leg",
+        "rows": 3130
+      },
+      {
+        "status": "passed",
+        "rows": 564478
+      },
+      {
+        "status": "planned_time_inversion",
+        "rows": 7260
+      }
+    ],
+    "ord_march_connections": [
+      {
+        "status": "airport_mismatch",
+        "rows": 1356
+      },
+      {
+        "status": "gap_too_long",
+        "rows": 459
+      },
+      {
+        "status": "intervening_abnormal_leg",
+        "rows": 163
+      },
+      {
+        "status": "passed",
+        "rows": 22165
+      },
+      {
+        "status": "planned_time_inversion",
+        "rows": 763
+      }
+    ],
+    "dws_flight_roles": [
+      {
+        "airport_role": "arrival",
+        "rows": 1689646,
+        "delay_samples": 1666453,
+        "delayed": 332721,
+        "delay_sum": 9333417
+      },
+      {
+        "airport_role": "departure",
+        "rows": 1689706,
+        "delay_samples": 1666507,
+        "delayed": 332740,
+        "delay_sum": 9340685
+      }
+    ],
+    "dws_connections": [
+      {
+        "owner_month": "2025-02",
+        "candidates": 1,
+        "passed": 0,
+        "excluded": 1,
+        "planned_sum": 0,
+        "actual_sum": 0,
+        "difference_sum": 0
+      },
+      {
+        "owner_month": "2025-03",
+        "candidates": 592088,
+        "passed": 564478,
+        "excluded": 27610,
+        "planned_sum": 103620888,
+        "actual_sum": 105959932,
+        "difference_sum": 2339044
+      },
+      {
+        "owner_month": "2025-04",
+        "candidates": 5477,
+        "passed": 3893,
+        "excluded": 1584,
+        "planned_sum": 2123702,
+        "actual_sum": 1910592,
+        "difference_sum": -213110
+      }
+    ],
+    "stable_flight_key_sha256": "0f0d74e8ce3640802e1c4422dd2014ea96e7aca2c5f83aabedf76d031cfb4684",
+    "dws.flight_daily_sha256": "91026d514bc867cdf5a223cee6a57f4205729c324bb66f321b9ba29b4b06c226",
+    "dws.connection_daily_sha256": "970125d9a3ff53c3fbefc7132bc36dc60f0fe2ea0ddbde133042e9dd8fc21131"
+  }
+}

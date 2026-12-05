@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set heading = '单航班待办' if kind == 'flight' else '专项复盘' %}
+{% block title %}{{ heading }} · ORD 衔接复盘工作台{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <h1>{{ heading }}</h1>
+      <p class="muted">{% if kind == 'flight' %}按后序航班在 ORD 的计划出发日排队，优先核查当天过站偏差最大的案例。{% else %}同一航司、出港目的地和计划出发时段有重复异常时，系统汇集关联航段。{% endif %}</p>
+    </div>
+    <span class="rule">{{ rule.rule_version }}</span>
+  </div>
+  {% if selected.scope == 'current' %}<div class="metrics" aria-label="当前月份汇总">
+    {% for name, value in [('本月工单', totals[0]), ('本月优先', totals[1]), ('处理中', totals[2]), ('已结案', totals[3])] %}
+      <div class="metric"><span>{{ name }}</span><strong>{{ '{:,}'.format(value) }}</strong></div>
+    {% endfor %}
+  </div>{% endif %}
+  <section class="panel" aria-labelledby="list-title">
+    <div class="panel-heading"><h2 id="list-title">{{ '复盘队列' if kind == 'flight' else '重复异常清单' }}</h2><span class="muted">筛选结果 {{ '{:,}'.format(filtered_total) }} 条</span></div>
+    <form method="get" class="filters">
+      <label>统计月<select name="month" {% if kind == 'flight' %}onchange="this.form.elements.day.value = ''"{% endif %}>
+        {% for month in months %}<option value="{{ month }}" {% if month == selected.month %}selected{% endif %}>{{ month }}</option>{% endfor %}
+      </select></label>
+      {% if kind == 'flight' %}<label>运营日<input type="date" name="day" value="{{ selected.day }}"></label>{% endif %}
+      <label>航司<select name="carrier">
+        <option value="">全部航司</option>
+        {% for airline in airlines %}<option value="{{ airline }}" {% if airline == selected.carrier %}selected{% endif %}>{{ airline }}</option>{% endfor %}
+      </select></label>
+      <label>状态<select name="state">
+        <option value="">全部状态</option>
+        {% for value, label in states.items() %}<option value="{{ value }}" {% if selected.state == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+      <label>范围<select name="scope">
+        <option value="current" {% if selected.scope == 'current' %}selected{% endif %}>当前工单</option>
+        <option value="history" {% if selected.scope == 'history' %}selected{% endif %}>已退出队列</option>
+      </select></label>
+      {% if kind == 'flight' and selected.scope == 'current' %}<label>优先级<select name="tier">
+        <option value="priority" {% if selected.tier == 'priority' %}selected{% endif %}>每日优先</option>
+        <option value="all" {% if selected.tier == 'all' %}selected{% endif %}>全部命中</option>
+      </select></label>{% endif %}
+      <button type="submit">筛选</button>
+    </form>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          {% if kind == 'flight' %}
+            <tr><th>运营日</th><th>当日排名</th><th>前后航班</th><th>后序出港</th><th>过站偏差</th><th>状态</th></tr>
+          {% else %}
+            <tr><th>航司及出港航线</th><th>计划时段</th><th>命中 / 有效样本</th><th>命中率</th><th>出现天数</th><th>状态</th></tr>
+          {% endif %}
+        </thead>
+        <tbody>
+          {% for case in cases %}
+            {% set e = case.evidence %}
+            <tr>
+              {% if kind == 'flight' %}
+                <td class="number">{{ case.operating_date }}</td>
+                <td><span class="{{ 'rank priority' if case.is_priority else 'rank' }}">{{ case.priority_rank }}</span></td>
+                <td><a class="case-link" href="{{ url_for('case_detail', case_id=case.case_id) }}">{{ case.title }}</a><span class="subline">{{ e.PrevRoute }} / {{ e.NextRoute }}</span></td>
+                <td class="number">{{ e.DepartureDelay }} 分钟</td>
+                <td class="number emphasis">+{{ e.TurnDifference }} 分钟</td>
+              {% else %}
+                <td><a class="case-link" href="{{ url_for('case_detail', case_id=case.case_id) }}">{{ case.title }}</a></td>
+                <td class="number">{{ '%02d'|format(e.FromHour) }}:00–{{ '%02d'|format(e.ToHour) }}:00</td>
+                <td class="number">{{ e.HitCount }} / {{ e.SampleCount }}</td><td class="number emphasis">{{ '%.1f'|format(e.HitRate * 100) }}%</td>
+                <td class="number">{{ e.HitDays }} 天</td>
+              {% endif %}
+              <td><span class="status {{ case.review_state }}">{{ states[case.review_state] }}</span>{% if case.assigned_to %}<span class="subline">{{ case.assigned_to }}</span>{% endif %}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="empty">当前条件下没有工单。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span>第 {{ page }} / {{ pages }} 页</span>
+      {% if page > 1 %}<a class="button secondary" href="?{{ dict(selected, page=page-1)|urlencode }}">上一页</a>{% endif %}
+      {% if page < pages %}<a class="button secondary" href="?{{ dict(selected, page=page+1)|urlencode }}">下一页</a>{% endif %}
+    </div>
+  </section>
+  {% if selected.scope == 'current' %}<p class="footnote">{% if kind == 'flight' %}当前规则要求后序出发延误 ≥ {{ rule.departure_delay_min }} 分钟且过站偏差 ≥ {{ rule.additional_turn_min }} 分钟。每日前 {{ rule.daily_priority_limit }} 条列为优先。{% else %}当前规则要求至少 {{ rule.recurring_min_sample }} 组有效样本、{{ rule.recurring_min_hits }} 组命中、{{ rule.recurring_min_days }} 个命中运营日，且命中率达到 {{ '%.0f'|format(rule.recurring_min_rate * 100) }}%。{% endif %}</p>{% endif %}
+{% endblock %}

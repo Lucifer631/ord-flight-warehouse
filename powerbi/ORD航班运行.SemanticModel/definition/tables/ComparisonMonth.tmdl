@@ -1,0 +1,28 @@
+table ComparisonMonth
+	lineageTag: 95bd5cd3-28f9-546f-ba41-fc7156790612
+
+	column MonthKey
+		dataType: int64
+		isHidden
+		lineageTag: 7938d58b-1705-5093-a4c8-428a58611b44
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	column MonthLabel
+		dataType: string
+		lineageTag: 11a76a53-04f5-5d8e-8d51-669f464cc0f9
+		summarizeBy: none
+		sourceColumn: MonthLabel
+		sortByColumn: MonthKey
+
+	column DaysInMonth
+		dataType: int64
+		isHidden
+		lineageTag: 0a6e5b13-f9f7-551e-b4f0-260181bc44d5
+		summarizeBy: none
+		sourceColumn: DaysInMonth
+
+	partition ComparisonMonth = m
+		mode: import
+		source = T100Months
+

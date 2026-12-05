@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ORD 衔接复盘工作台{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='workbench.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="{{ url_for('queue') }}"><span class="brand-code">ORD</span> 衔接复盘工作台</a>
+      <nav aria-label="主导航">
+        <a href="{{ url_for('queue') }}" {% if kind == 'flight' %}aria-current="page"{% endif %}>单航班待办</a>
+        <a href="{{ url_for('recurring') }}" {% if kind == 'recurring' %}aria-current="page"{% endif %}>专项复盘</a>
+      </nav>
+      <span class="top-note">BTS 历史运行数据</span>
+    </div>
+  </header>
+  <main id="main" class="shell content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for level, message in messages %}<p class="notice {{ level }}" role="status">{{ message }}</p>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

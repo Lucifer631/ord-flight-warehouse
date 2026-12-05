@@ -1,0 +1,13 @@
+table Directions
+	lineageTag: 138b21da-1b96-54fa-ab61-175825307eb0
+
+	column Direction
+		dataType: string
+		lineageTag: d4bb8116-c9b6-42ef-8d00-ac8bd0b6db2d
+		summarizeBy: none
+		sourceColumn: Direction
+
+	partition Directions = m
+		mode: import
+		source = let Source = #table(type table [Direction=text], {{"到港"},{"离港"}}) in Source
+

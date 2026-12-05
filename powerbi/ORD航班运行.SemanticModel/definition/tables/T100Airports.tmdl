@@ -1,0 +1,18 @@
+table T100Airports
+	lineageTag: 2b5a7d65-24c4-502e-9e5b-5d23dc56252f
+
+	column OtherAirport
+		dataType: string
+		lineageTag: b64079ac-12f6-5362-9f9f-e47440d4bb7a
+		summarizeBy: none
+		sourceColumn: OtherAirport
+
+	partition T100Airports = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="pbi_t100_v2_airports"]}[Data]
+				in
+				    Source
+

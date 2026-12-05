@@ -1,0 +1,50 @@
+table Calendar
+	lineageTag: 6963cdc0-46be-5f99-802a-4e436b3a2744
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: e3da934b-da6c-531b-a58b-7cde64dc5db1
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column Date
+		dataType: dateTime
+		formatString: MM-dd
+		lineageTag: 0519007e-8c99-5a4e-ae77-980934d8409f
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Day
+		dataType: int64
+		lineageTag: 8cbc76c1-9b3b-53d6-9815-a4dc2a97eab5
+		summarizeBy: none
+		sourceColumn: Day
+
+	column Weekday
+		dataType: int64
+		isHidden
+		lineageTag: 799cc4ad-f0f8-5047-9cee-f4cb4068d9b7
+		summarizeBy: none
+		sourceColumn: Weekday
+
+	column MonthKey
+		dataType: string
+		isHidden
+		lineageTag: 62e6e97e-8e6e-5bff-89e5-1091bd7bb2aa
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="ord_v3_calendar"]}[Data]
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

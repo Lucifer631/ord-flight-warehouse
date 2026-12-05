@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ case.title }} · 工单详情{% endblock %}
+{% block content %}
+  {% set e = case.evidence %}
+  {% set flight = case.case_kind == 'flight' %}
+  <a class="back-link" href="{{ url_for('queue' if flight else 'recurring', month=case.review_month, scope='current' if case.current_evidence else 'history', tier='all') }}">{{ '返回单航班待办' if flight else '返回专项复盘' }}</a>
+  <div class="page-heading detail-heading">
+    <div>
+      <div class="detail-meta">{{ '单航班复盘' if flight else '专项复盘' }} · {{ case.operating_date or case.review_month }} · {{ case.carrier_code }} 队列</div>
+      <h1>{{ case.title }}</h1>
+      <p class="muted">{{ (e.PrevRoute ~ ' / ' ~ e.NextRoute ~ ' · ' ~ e.TailNumber) if flight else ('计划出发 ' ~ ('%02d'|format(e.FromHour)) ~ ':00–' ~ ('%02d'|format(e.ToHour)) ~ ':00（ORD 当地时间）') }}</p>
+    </div>
+    <span class="status {{ case.review_state }}">{{ states[case.review_state] }}</span>
+  </div>
+  {% if not case.current_evidence %}
+    <p class="notice">该工单已退出当前规则队列，以下保留原工单及历史证据。</p>
+  {% elif case.evidence_changed %}
+    <p class="notice">最新发布改变了证据，以下保留认领时使用的快照。</p>
+  {% endif %}
+  <div class="metrics">
+    {% if flight %}
+      {% set values = [('前序到港延误', e.ArrivalDelay, ' 分钟'), ('后序出港延误', e.DepartureDelay, ' 分钟'), ('计划地面停留', e.PlannedTurn, ' 分钟'), ('实际地面停留', e.ActualTurn, ' 分钟')] %}
+    {% else %}
+      {% set values = [('有效衔接', e.SampleCount, ' 组'), ('规则命中', e.HitCount, ' 组'), ('命中天数', e.HitDays, ' 天'), ('命中率', '%.1f'|format(e.HitRate * 100), '%')] %}
+    {% endif %}
+    {% for label, value, unit in values %}<div class="metric"><span>{{ label }}</span><strong>{{ value }}<small>{{ unit }}</small></strong></div>{% endfor %}
+  </div>
+  <div class="detail-grid">
+    <section class="panel section" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">核查证据</h2>
+      {% if flight %}
+        <p>实际地面停留比计划多 <strong>{{ e.TurnDifference }} 分钟</strong>。{% if case.is_priority %}此案例当前排在运营日第 {{ case.priority_rank }} 位。{% endif %}</p>
+        <dl class="facts">
+          <div><dt>前序到达（计划 / 实际）</dt><dd>{{ e.PrevCRSArrTime }} / {{ e.PrevArrTime }}</dd></div>
+          <div><dt>后序出发（计划 / 实际）</dt><dd>{{ e.NextCRSDepTime }} / {{ e.NextDepTime }}</dd></div>
+          <div><dt>衔接编号</dt><dd>{{ e.PairID }}</dd></div>
+          <div><dt>规则版本</dt><dd>{{ case.rule_version }}</dd></div>
+        </dl>
+        <p class="muted">时刻为 BTS 记录的机场当地时刻。复核可先核对同机尾号、到达及出发时刻，再决定需要调阅的材料。</p>
+        <div class="links">
+          <a class="button secondary" href="{{ url_for('source_detail', case_id=case.case_id, leg='prev') }}">查看前序原始记录</a>
+          <a class="button secondary" href="{{ url_for('source_detail', case_id=case.case_id, leg='next') }}">查看后序原始记录</a>
+        </div>
+      {% else %}
+        <p>建议集中核查这条航线在该计划时段的命中案例，并记录共同特征和仍需补充的材料。</p>
+        <div class="table-scroll">
+          <table><thead><tr><th>运营日</th><th>前后航班</th><th>过站偏差</th><th>状态</th></tr></thead><tbody>
+            {% for member in members %}
+              <tr><td>{{ member.operating_date }}</td><td><a class="case-link" href="{{ url_for('case_detail', case_id=member.case_id) }}">{{ member.title }}</a></td><td>+{{ member.added_minutes }} 分钟</td><td>{{ states[member.review_state] }}</td></tr>
+            {% endfor %}
+          </tbody></table>
+        </div>
+      {% endif %}
+    </section>
+    <section class="panel section" aria-labelledby="action-heading">
+      <h2 id="action-heading">处理工单</h2>
+      {% if case.review_state == 'open' and case.current_evidence %}
+        <form method="post" class="action-form" action="{{ url_for('transition', case_id=case.case_id, action='claim') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label>复盘人<input required maxlength="60" name="actor" placeholder="输入姓名"></label>
+          <button>认领工单</button>
+        </form>
+      {% elif case.review_state == 'claimed' %}
+        <p>复盘人 <strong>{{ case.assigned_to }}</strong></p>
+        <form method="post" class="action-form" action="{{ url_for('transition', case_id=case.case_id, action='close') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label>复核结论<select required name="resolution"><option value="">请选择</option>
+            {% for value, label in resolutions.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+          </select></label>
+          <label>核查记录<textarea name="note" rows="5" required maxlength="1000" placeholder="记录核对了哪些证据，以及下一步怎么处理"></textarea></label>
+          <button>保存并结案</button>
+        </form>
+      {% elif case.review_state == 'closed' %}
+        <dl class="facts single"><div><dt>复盘人</dt><dd>{{ case.assigned_to }}</dd></div>
+          <div><dt>复核结论</dt><dd>{{ resolutions[case.resolution] }}</dd></div><div><dt>核查记录</dt><dd class="note">{{ case.review_note }}</dd></div></dl>
+      {% endif %}
+      <h3>处理记录</h3>
+      <ol class="history">
+        {% for event in history %}
+          <li><span>{{ events[event.event_kind] }} · {{ event.actor }}</span><time>{{ event.happened_utc.strftime('%Y-%m-%d %H:%M') }} UTC</time></li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,380 @@
+table T100Routes
+	lineageTag: e8321958-7761-53ce-8fdf-ac462e59dbfc
+
+	measure 运力执行航班 = IF(HASONEVALUE(Directions[Direction]),CALCULATE(SUM(T100Routes[PerformedDepartures]),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: eb7539d9-3293-5b74-a908-385ed52bf28b
+
+	measure 运力计划航班 = IF(HASONEVALUE(Directions[Direction]),CALCULATE(SUM(T100Routes[ScheduledDepartures]),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 4aeadda9-9d64-5816-977e-2baa4473bdba
+
+	measure 运力旅客人次 = IF(HASONEVALUE(Directions[Direction]),CALCULATE(SUM(T100Routes[Passengers]),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 393b5b7e-b149-5c1f-8fed-41a1864ada9f
+
+	measure 运力可用座位 = IF(HASONEVALUE(Directions[Direction]),CALCULATE(SUM(T100Routes[Seats]),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: ea23f054-eaa4-5aa9-b2f0-7bf32375cd3d
+
+	measure 可用座位英里 = IF(HASONEVALUE(Directions[Direction]),CALCULATE(SUM(T100Routes[AvailableSeatMiles]),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 18f4c542-3a62-5d14-a7f3-40270be8a849
+
+	measure 旅客英里 = IF(HASONEVALUE(Directions[Direction]),CALCULATE(SUM(T100Routes[RevenuePassengerMiles]),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 5c11cc70-bdf8-51b8-bd21-35424bffa4af
+
+	measure 座位利用率 = DIVIDE([运力旅客人次],[运力可用座位])
+		formatString: 0.0%
+		displayFolder: 月度航线运力
+		lineageTag: 5f2ac2b6-307a-5048-ba4f-2e4288bbc34d
+
+	measure 里程加权客座率 = DIVIDE([旅客英里],[可用座位英里])
+		formatString: 0.0%
+		displayFolder: 月度航线运力
+		lineageTag: ff2a4008-0929-51d9-acef-9e84203fa6ae
+
+	measure 每班可用座位 = DIVIDE([运力可用座位],[运力执行航班])
+		formatString: 0.0
+		displayFolder: 月度航线运力
+		lineageTag: 3734e486-cdca-5eee-9a76-edae66f7d9b9
+
+	measure 执行航线数 = IF(HASONEVALUE(Directions[Direction]),CALCULATE(DISTINCTCOUNT(T100Routes[RouteID]),KEEPFILTERS(T100Routes[PerformedDepartures]>0),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 829a479e-c5b2-5e6c-85e5-28cee7ca6ded
+
+	measure 匹配记录组数 = IF(HASONEVALUE(Directions[Direction]),CALCULATE(COUNTROWS(T100Routes),KEEPFILTERS(NOT(ISBLANK(T100Routes[OnTimeRecords]))),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 72ceae49-6bed-505e-b835-8519f0037196
+
+	measure 准点库非取消数_匹配 = IF([匹配记录组数]>0,CALCULATE(SUM(T100Routes[OnTimeNoncancelled]),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 27c09b74-9147-5248-99a8-f57bbb76f70c
+
+	measure T100执行数_匹配 = IF([匹配记录组数]>0,CALCULATE(SUM(T100Routes[PerformedDepartures]),KEEPFILTERS(NOT(ISBLANK(T100Routes[OnTimeRecords]))),TREATAS(VALUES(Directions[Direction]),T100Routes[Direction])))
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 47db2cd8-be9f-5472-b8ef-43c35114646c
+
+	measure 执行量差异_匹配 = IF([匹配记录组数]>0,[T100执行数_匹配]-[准点库非取消数_匹配])
+		formatString: +#,0;-#,0;0
+		displayFolder: 月度航线运力
+		lineageTag: 3815fd49-8016-5301-a515-3cc14c9fbe78
+
+	measure T100执行量匹配覆盖率 = DIVIDE([T100执行数_匹配],[运力执行航班])
+		formatString: 0.0%
+		displayFolder: 月度航线运力
+		lineageTag: 99ab0c2d-f241-58a2-98ef-cd294461e86d
+
+	measure 前十航线旅客 = VAR __Volume=[运力旅客人次] VAR __Rank=RANKX(ALLSELECTED(T100Airports[OtherAirport]),[运力旅客人次],,DESC,Dense) RETURN IF(__Volume>0 && __Rank<=10,__Volume)
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: d4c2d22b-e5e1-56a7-9652-48e621498af6
+
+	measure 前八航司座位 = VAR __Volume=[运力可用座位] VAR __Rank=RANKX(ALLSELECTED(T100Carriers[CarrierCode]),[运力可用座位],,DESC,Dense) RETURN IF(__Volume>0 && __Rank<=8,__Volume)
+		formatString: #,0
+		displayFolder: 月度航线运力
+		lineageTag: 2bcedc80-65e9-57f6-b8b7-a49dd4418f48
+
+	measure 航线匹配状态 = SELECTEDVALUE(T100Routes[Coverage],"混合/多条记录")
+		displayFolder: 月度航线运力
+		lineageTag: f4604a74-5f4a-5ffd-90b1-59422f7257c2
+
+	measure 月天数 = IF(HASONEVALUE(T100Months[MonthKey]),MAX(T100Months[DaysInMonth]))
+		formatString: 0
+		displayFolder: 多月趋势与环比
+		lineageTag: 3f22e22f-42ab-5639-91a9-9225d37bed62
+
+	measure 日均执行航班 = DIVIDE([运力执行航班],[月天数])
+		formatString: #,0.0
+		displayFolder: 多月趋势与环比
+		lineageTag: d6013169-fd48-520a-87b6-13ead616c72d
+
+	measure 日均旅客人次 = DIVIDE([运力旅客人次],[月天数])
+		formatString: #,0.0
+		displayFolder: 多月趋势与环比
+		lineageTag: eeb3290f-10a4-598b-a103-50176d5f7e5b
+
+	measure 对比月旅客 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) RETURN IF(NOT(ISBLANK(__K)),CALCULATE([运力旅客人次],REMOVEFILTERS(T100Months),T100Months[MonthKey]=__K))
+		formatString: #,0
+		displayFolder: 多月趋势与环比
+		lineageTag: 1cbbbba7-9a20-5d6a-b185-364c202b7687
+
+	measure 上月旅客 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) VAR __P=IF(MOD(__K,100)=1,__K-89,__K-1) RETURN IF(NOT(ISBLANK(__K)),CALCULATE([运力旅客人次],REMOVEFILTERS(T100Months),T100Months[MonthKey]=__P))
+		formatString: #,0
+		displayFolder: 多月趋势与环比
+		lineageTag: 309ab1a1-8989-5fef-b5b2-4ad7d769f5a2
+
+	measure 对比月执行 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) RETURN IF(NOT(ISBLANK(__K)),CALCULATE([运力执行航班],REMOVEFILTERS(T100Months),T100Months[MonthKey]=__K))
+		formatString: #,0
+		displayFolder: 多月趋势与环比
+		lineageTag: 3fac4efe-a666-5edc-87b5-5fcf7a9b20cb
+
+	measure 上月执行 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) VAR __P=IF(MOD(__K,100)=1,__K-89,__K-1) RETURN IF(NOT(ISBLANK(__K)),CALCULATE([运力执行航班],REMOVEFILTERS(T100Months),T100Months[MonthKey]=__P))
+		formatString: #,0
+		displayFolder: 多月趋势与环比
+		lineageTag: 3bd9d0f0-18b1-5fee-91ab-668d0ed9c3d6
+
+	measure 对比月座位 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) RETURN IF(NOT(ISBLANK(__K)),CALCULATE([运力可用座位],REMOVEFILTERS(T100Months),T100Months[MonthKey]=__K))
+		formatString: #,0
+		displayFolder: 多月趋势与环比
+		lineageTag: fa4d9140-4f96-5239-98e5-94e651a8b252
+
+	measure 上月座位 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) VAR __P=IF(MOD(__K,100)=1,__K-89,__K-1) RETURN IF(NOT(ISBLANK(__K)),CALCULATE([运力可用座位],REMOVEFILTERS(T100Months),T100Months[MonthKey]=__P))
+		formatString: #,0
+		displayFolder: 多月趋势与环比
+		lineageTag: 680ef4bc-3878-5fd2-aab0-7c103d763fdf
+
+	measure 对比月利用率 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) RETURN IF(NOT(ISBLANK(__K)),CALCULATE([座位利用率],REMOVEFILTERS(T100Months),T100Months[MonthKey]=__K))
+		formatString: 0.0%
+		displayFolder: 多月趋势与环比
+		lineageTag: a32c3ae3-24a1-580e-9b1c-028ff6edb802
+
+	measure 上月利用率 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) VAR __P=IF(MOD(__K,100)=1,__K-89,__K-1) RETURN IF(NOT(ISBLANK(__K)),CALCULATE([座位利用率],REMOVEFILTERS(T100Months),T100Months[MonthKey]=__P))
+		formatString: 0.0%
+		displayFolder: 多月趋势与环比
+		lineageTag: 259cb382-69bf-58d8-b2bf-0066b447c2df
+
+	measure 对比月日均执行 = DIVIDE([对比月执行],SELECTEDVALUE(ComparisonMonth[DaysInMonth]))
+		formatString: #,0.0
+		displayFolder: 多月趋势与环比
+		lineageTag: 327cac34-4c25-5fa0-b8ac-e23b07f2242e
+
+	measure 上月日均执行 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) VAR __P=IF(MOD(__K,100)=1,__K-89,__K-1) VAR __Days=CALCULATE(MAX(T100Months[DaysInMonth]),REMOVEFILTERS(T100Months),T100Months[MonthKey]=__P) RETURN DIVIDE([上月执行],__Days)
+		formatString: #,0.0
+		displayFolder: 多月趋势与环比
+		lineageTag: b88059ed-8773-5e86-9ead-e7f26b2c9590
+
+	measure 旅客环比 = VAR __C=[对比月旅客] VAR __P=[上月旅客] RETURN IF(NOT(ISBLANK(__C)) && NOT(ISBLANK(__P)),DIVIDE(__C-__P,__P))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 多月趋势与环比
+		lineageTag: 6818df43-9486-5b42-9968-069a9dc1faf8
+
+	measure 日均执行环比 = VAR __C=[对比月日均执行] VAR __P=[上月日均执行] RETURN IF(NOT(ISBLANK(__C)) && NOT(ISBLANK(__P)),DIVIDE(__C-__P,__P))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 多月趋势与环比
+		lineageTag: b5aae089-cb9c-5e3e-a6e0-34e4d10f74c9
+
+	measure 利用率百分点变化 = VAR __C=[对比月利用率] VAR __P=[上月利用率] RETURN IF(NOT(ISBLANK(__C)) && NOT(ISBLANK(__P)),100*(__C-__P))
+		formatString: +0.0" 个百分点";-0.0" 个百分点";0.0" 个百分点"
+		displayFolder: 多月趋势与环比
+		lineageTag: 0726accf-de16-58d4-a8fd-0ca8ec4231cd
+
+	measure 旅客变化 = VAR __C=[对比月旅客] VAR __P=[上月旅客] RETURN IF(NOT(ISBLANK(__C)) && NOT(ISBLANK(__P)),__C-__P)
+		formatString: +#,0;-#,0;0
+		displayFolder: 多月趋势与环比
+		lineageTag: 2efb78bd-8af9-5d77-a337-925ac14fc536
+
+	measure 跨月覆盖状态 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) VAR __P=IF(MOD(__K,100)=1,__K-89,__K-1) VAR __Loaded=CONTAINS(ALL(T100Months),T100Months[MonthKey],__P) VAR __C=[对比月旅客] VAR __Prev=[上月旅客] RETURN SWITCH(TRUE(),ISBLANK(__C)&&ISBLANK(__Prev),BLANK(),NOT(__Loaded),"上月未加载",ISBLANK(__Prev),"上月无记录",ISBLANK(__C),"当月无记录","两月均有记录")
+		displayFolder: 多月趋势与环比
+		lineageTag: aa0c70d1-0a57-595e-8bd8-361e1cf59466
+
+	measure 比较月份说明 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) VAR __P=IF(MOD(__K,100)=1,__K-89,__K-1) VAR __Loaded=CONTAINS(ALL(T100Months),T100Months[MonthKey],__P) VAR __Growth=[日均旅客环比] VAR __Change=[利用率百分点变化] RETURN IF(ISBLANK(__K),"请选择一个比较月份",IF(NOT(__Loaded),"上月数据未加载，环比留空",IF(ISBLANK(__Growth),"相邻自然月比较；缺失值或上月为零时不计算增长率","相邻自然月比较 · 日均旅客环比 " & FORMAT(__Growth,"+0.0%;-0.0%;0.0%") & " · 座位利用率变化 " & FORMAT(__Change,"+0.0;-0.0;0.0") & " 个百分点")))
+		displayFolder: 多月趋势与环比
+		lineageTag: 67292382-afc7-5c22-a2ee-b3da1917a2f4
+
+	measure 对比月日均旅客 = DIVIDE([对比月旅客],SELECTEDVALUE(ComparisonMonth[DaysInMonth]))
+		formatString: #,0.0
+		displayFolder: 多月趋势与环比
+		lineageTag: 110895b9-adbf-54bb-b491-e573c43ee016
+
+	measure 上月日均旅客 = VAR __K=SELECTEDVALUE(ComparisonMonth[MonthKey]) VAR __P=IF(MOD(__K,100)=1,__K-89,__K-1) VAR __Days=CALCULATE(MAX(T100Months[DaysInMonth]),REMOVEFILTERS(T100Months),T100Months[MonthKey]=__P) RETURN DIVIDE([上月旅客],__Days)
+		formatString: #,0.0
+		displayFolder: 多月趋势与环比
+		lineageTag: 7d583880-9b9e-5bf3-8202-f9dc97bfb086
+
+	measure 日均旅客环比 = VAR __C=[对比月日均旅客] VAR __P=[上月日均旅客] RETURN IF(NOT(ISBLANK(__C)) && NOT(ISBLANK(__P)),DIVIDE(__C-__P,__P))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 多月趋势与环比
+		lineageTag: 38536d5f-b6c4-5126-831c-945be9aec882
+
+	column MonthKey
+		dataType: int64
+		isHidden
+		lineageTag: 95d4a517-a93e-58da-a4c2-e81084f23fdb
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		lineageTag: 4f1e980b-9d68-5f38-98c8-6f28500e1068
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column CarrierCode
+		dataType: string
+		lineageTag: c5623770-edbe-596f-aacf-b81c0d1c4af0
+		summarizeBy: none
+		sourceColumn: CarrierCode
+
+	column CarrierName
+		dataType: string
+		isHidden
+		lineageTag: 7d1911e1-dd7e-51ab-8d3c-0aa94014e492
+		summarizeBy: none
+		sourceColumn: CarrierName
+
+	column OriginID
+		dataType: int64
+		isHidden
+		lineageTag: 4c929d11-aa08-5dee-b887-f5269a4b2099
+		summarizeBy: none
+		sourceColumn: OriginID
+
+	column DestID
+		dataType: int64
+		isHidden
+		lineageTag: 341605ca-27d1-5ff6-ac47-f44fbcb5c6cb
+		summarizeBy: none
+		sourceColumn: DestID
+
+	column Origin
+		dataType: string
+		isHidden
+		lineageTag: 7538eb3b-d8c2-5070-aee3-5b87adcc6b47
+		summarizeBy: none
+		sourceColumn: Origin
+
+	column Dest
+		dataType: string
+		isHidden
+		lineageTag: 9e9769de-a376-52bb-ba95-8cc0588e2bfd
+		summarizeBy: none
+		sourceColumn: Dest
+
+	column Route
+		dataType: string
+		lineageTag: e0ddac36-89b1-5ec0-af7c-23d8a8aef850
+		summarizeBy: none
+		sourceColumn: Route
+
+	column RouteID
+		dataType: string
+		isHidden
+		lineageTag: ae695a65-d7dd-5501-947a-fba5cc6e3d48
+		summarizeBy: none
+		sourceColumn: RouteID
+
+	column Direction
+		dataType: string
+		isHidden
+		lineageTag: fe85a7bd-3b12-5ae4-b89f-38e1b03aba85
+		summarizeBy: none
+		sourceColumn: Direction
+
+	column OtherAirport
+		dataType: string
+		lineageTag: 7b0669df-28c1-53d4-a566-5625efb8819d
+		summarizeBy: none
+		sourceColumn: OtherAirport
+
+	column SourceRowCount
+		dataType: int64
+		isHidden
+		lineageTag: b7ec502b-462b-5bd2-8246-6ab3868bb734
+		summarizeBy: none
+		sourceColumn: SourceRowCount
+
+	column ValidRowCount
+		dataType: int64
+		isHidden
+		lineageTag: 0b281ee6-567d-5482-b64f-791eaf3bed91
+		summarizeBy: none
+		sourceColumn: ValidRowCount
+
+	column ScheduledDepartures
+		dataType: int64
+		isHidden
+		lineageTag: 7c37919b-2fe4-54b9-93b8-b7dd28a67de5
+		summarizeBy: none
+		sourceColumn: ScheduledDepartures
+
+	column PerformedDepartures
+		dataType: int64
+		isHidden
+		lineageTag: 2fc1558e-60d4-529f-98bc-2bc7eef789ac
+		summarizeBy: none
+		sourceColumn: PerformedDepartures
+
+	column Seats
+		dataType: int64
+		isHidden
+		lineageTag: 319b7167-fc95-5068-83e4-4594699dbd96
+		summarizeBy: none
+		sourceColumn: Seats
+
+	column Passengers
+		dataType: int64
+		isHidden
+		lineageTag: a03ff708-a17d-53c8-931c-d4546da78107
+		summarizeBy: none
+		sourceColumn: Passengers
+
+	column AvailableSeatMiles
+		dataType: int64
+		isHidden
+		lineageTag: c0f27722-891e-55fb-b6c7-f2dd2e02cf05
+		summarizeBy: none
+		sourceColumn: AvailableSeatMiles
+
+	column RevenuePassengerMiles
+		dataType: int64
+		isHidden
+		lineageTag: 53e54e8e-4455-5ccc-a1d3-3e4c7320f29b
+		summarizeBy: none
+		sourceColumn: RevenuePassengerMiles
+
+	column OnTimeRecords
+		dataType: int64
+		isHidden
+		lineageTag: 3600bd5d-06e6-50a0-a9b1-3178e7b19a60
+		summarizeBy: none
+		sourceColumn: OnTimeRecords
+
+	column OnTimeNoncancelled
+		dataType: int64
+		isHidden
+		lineageTag: 4da0bfdd-8c98-5327-9294-0b4c938117cb
+		summarizeBy: none
+		sourceColumn: OnTimeNoncancelled
+
+	column DepartureDifference
+		dataType: int64
+		isHidden
+		lineageTag: 6a448b32-1245-5d35-a67c-83f57835d568
+		summarizeBy: none
+		sourceColumn: DepartureDifference
+
+	column Coverage
+		dataType: string
+		lineageTag: 3b7bff1a-1768-5bc3-ad36-57d21d420898
+		summarizeBy: none
+		sourceColumn: Coverage
+
+	column SharedAirlineKey
+		dataType: int64
+		isHidden
+		lineageTag: 6b554d97-b1d1-5fb5-aabd-693101e519f1
+		summarizeBy: none
+		sourceColumn: SharedAirlineKey
+
+	partition T100Routes = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="pbi_t100_v2_routes"]}[Data]
+				in
+				    Source
+

@@ -1,0 +1,44 @@
+relationship 7d3e5911-ea53-59e1-9d98-97872434d9bf
+	fromColumn: Operations.DateKey
+	toColumn: Calendar.DateKey
+
+relationship 9d6dcd36-7d34-50f7-8c12-c98abb5c8a56
+	fromColumn: Operations.AirlineKey
+	toColumn: Airlines.AirlineKey
+
+relationship 680414d3-8b66-5090-ac52-95f1244b0a2c
+	fromColumn: Operations.Hour
+	toColumn: Hours.Hour
+
+relationship b724b77b-f241-589a-9952-31da26f13aa6
+	fromColumn: Connections.DateKey
+	toColumn: Calendar.DateKey
+
+relationship 38b5f290-67d7-5ba2-a54c-16eb4aeda0eb
+	fromColumn: Connections.AirlineKey
+	toColumn: Airlines.AirlineKey
+
+relationship 6456f797-727f-5248-a598-bfc67a4dca7c
+	fromColumn: Connections.Hour
+	toColumn: Hours.Hour
+
+relationship 0c3dcbe4-4194-59df-b097-a655a38638f7
+	fromColumn: T100Routes.MonthKey
+	toColumn: T100Months.MonthKey
+
+relationship 20840c10-bb97-5b8a-ba51-0c5bd0fc7fdf
+	fromColumn: T100Routes.CarrierKey
+	toColumn: T100Carriers.CarrierKey
+
+relationship 95260c1f-3c43-53d5-9cc1-c5deba20c305
+	fromColumn: T100Routes.OtherAirport
+	toColumn: T100Airports.OtherAirport
+
+relationship 25aeee3c-e393-586a-b5db-0bc13c113851
+	fromColumn: Calendar.MonthKey
+	toColumn: ReportMonth.MonthKey
+
+relationship d7290443-93c1-5b14-b67a-4f4603f7eb86
+	fromColumn: SourceQuality.MonthKey
+	toColumn: ReportMonth.MonthKey
+

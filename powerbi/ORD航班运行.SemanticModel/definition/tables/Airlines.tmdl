@@ -1,0 +1,25 @@
+table Airlines
+	lineageTag: 92ed5992-ca1b-5252-b6da-3a836ce2bd6c
+
+	column AirlineKey
+		dataType: int64
+		isHidden
+		lineageTag: b71d0696-4b90-5346-a96e-771684cf4c53
+		summarizeBy: none
+		sourceColumn: AirlineKey
+
+	column Code
+		dataType: string
+		lineageTag: ac7b0e09-d656-5370-874f-78c1adacbe1a
+		summarizeBy: none
+		sourceColumn: Code
+
+	partition Airlines = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="pbi_airlines"]}[Data]
+				in
+				    Source
+

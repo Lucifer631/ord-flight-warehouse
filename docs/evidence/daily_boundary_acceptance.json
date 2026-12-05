@@ -1,0 +1,7 @@
+{
+  "old_and_new_local_dates_captured": true,
+  "cross_month_arrival_rebuilt": true,
+  "vanished_old_groups_removed": true,
+  "unaffected_february_preserved": true,
+  "uses_actual_production_sql": true
+}

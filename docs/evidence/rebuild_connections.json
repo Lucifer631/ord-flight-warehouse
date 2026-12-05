@@ -1,0 +1,15 @@
+{
+  "database": "FlightDW_ORD_Dev",
+  "candidates": 71236,
+  "passed": 64004,
+  "inserted_or_changed": 0,
+  "removed": 0,
+  "source_counts": {
+    "2025-02": 504884,
+    "2025-03": 600872,
+    "2025-04": 583950
+  },
+  "seconds": 21.573,
+  "full_context_computation": true,
+  "unchanged_pair_rows_preserved": true
+}

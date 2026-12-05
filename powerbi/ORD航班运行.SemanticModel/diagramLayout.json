@@ -1,0 +1,204 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 852.23863188062592,
+            "y": 308.37795008173316
+          },
+          "nodeIndex": "SourceQuality",
+          "nodeLineageTag": "6d2c8c4a-e3b1-57af-900d-0ff0a504c261",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 505.52195895802856
+          },
+          "nodeIndex": "Airlines",
+          "nodeLineageTag": "92ed5992-ca1b-5252-b6da-3a836ce2bd6c",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 596.61493837443845,
+            "y": -50
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "6963cdc0-46be-5f99-802a-4e436b3a2744",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.2386318806258,
+            "y": 311.36000986069058
+          },
+          "nodeIndex": "Connections",
+          "nodeLineageTag": "1bae9e9f-95a9-5dbf-b964-dedb5487f7ab",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.2386318806259,
+            "y": 356.37795008173316
+          },
+          "nodeIndex": "Directions",
+          "nodeLineageTag": "138b21da-1b96-54fa-ab61-175825307eb0",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.21347839863461,
+            "y": 638.75590016346621
+          },
+          "nodeIndex": "Hours",
+          "nodeLineageTag": "6b7cdd45-8b6c-5377-9b4e-367600861cf7",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.12044321666906,
+            "y": 176.15223849648464
+          },
+          "nodeIndex": "Operations",
+          "nodeLineageTag": "ad36ae22-3b7e-516d-85ab-0089bde7c513",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420.2386318806259,
+            "y": 332.37795008173316
+          },
+          "nodeIndex": "RawFields",
+          "nodeLineageTag": "813cf628-ed5b-5773-b381-140b0226b70f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2064.0621244814197,
+            "y": 573.81555283181
+          },
+          "nodeIndex": "T100Airports",
+          "nodeLineageTag": "2b5a7d65-24c4-502e-9e5b-5d23dc56252f",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1949.4628096856293,
+            "y": 16.164466233192115
+          },
+          "nodeIndex": "T100Carriers",
+          "nodeLineageTag": "80c3d4ff-f3a2-59a4-8c22-17e8f51fdc6c",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704.2386318806259,
+            "y": 572.59143393027409
+          },
+          "nodeIndex": "T100Months",
+          "nodeLineageTag": "fb786a68-26f7-56d8-92b8-415f6e455cf0",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1867.3748019636569,
+            "y": 221.133529769624
+          },
+          "nodeIndex": "T100Routes",
+          "nodeLineageTag": "e8321958-7761-53ce-8fdf-ac462e59dbfc",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2298.0621244814197,
+            "y": 332.3779500817331
+          },
+          "nodeIndex": "ComparisonMonth",
+          "nodeLineageTag": "95bd5cd3-28f9-546f-ba41-fc7156790612",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2532.0621244814197,
+            "y": 332.3779500817331
+          },
+          "nodeIndex": "ReportMonth",
+          "nodeLineageTag": "6a47ceda-f4a5-5420-90a4-62de5850ac19",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "所有表",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "所有表",
+  "defaultDiagram": "所有表"
+}

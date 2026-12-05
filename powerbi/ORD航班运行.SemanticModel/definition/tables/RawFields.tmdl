@@ -1,0 +1,31 @@
+table RawFields
+	isHidden
+	lineageTag: 813cf628-ed5b-5773-b381-140b0226b70f
+
+	column Label
+		dataType: string
+		lineageTag: 73676427-fb4c-4662-908d-9a802d61f0a9
+		summarizeBy: none
+		sourceColumn: Label
+		sortByColumn: Sort
+
+	column Field
+		dataType: string
+		lineageTag: c1ddca47-6e17-4d5e-90fb-77a1a87d5b2a
+		summarizeBy: none
+		sourceColumn: Field
+
+	column Sort
+		dataType: int64
+		lineageTag: adab8a8f-9154-458c-98b9-fb710a2fe734
+		summarizeBy: none
+		sourceColumn: Sort
+
+	partition RawFields = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Label=text, Field=text, Sort=Int64.Type], {{"运营日期","date",0}, {"航班号","flight",1}, {"航线","route",2}, {"计划出发当地时刻","crsdep",3}, {"实际出发当地时刻","dep",4}, {"计划到达当地时刻","crsarr",5}, {"实际到达当地时刻","arr",6}, {"出发延误分钟","depdelay",7}, {"到达延误分钟","arrdelay",8}, {"源月份和记录序号","source",9}})
+				in
+				    Source
+

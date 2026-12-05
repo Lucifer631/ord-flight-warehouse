@@ -1,0 +1,627 @@
+table Connections
+	lineageTag: 1bae9e9f-95a9-5dbf-b964-dedb5487f7ab
+
+	measure 候选组数 = COUNTROWS(Connections)
+		formatString: #,0
+		displayFolder: 衔接指标
+		lineageTag: 30a94ccb-67f2-5f14-b9be-9874560ad69b
+
+	measure 通过组数 = CALCULATE(COUNTROWS(Connections), KEEPFILTERS(Connections[Status] = "passed"))
+		formatString: #,0
+		displayFolder: 衔接指标
+		lineageTag: 1dde8b99-8b49-5e6e-962c-4b20b06ccc1b
+
+	measure 排除组数 = CALCULATE(COUNTROWS(Connections), KEEPFILTERS(Connections[Status] <> "passed"))
+		formatString: #,0
+		displayFolder: 衔接指标
+		lineageTag: d40846b4-13eb-5c40-9645-96654ea03b9b
+
+	measure 通过率 = DIVIDE([通过组数], [候选组数])
+		formatString: 0.0%
+		displayFolder: 衔接指标
+		lineageTag: cbf24b76-dd4a-50e9-96ac-de629ea5d81b
+
+	measure 平均计划过站 = IF([通过组数]>=30, CALCULATE(AVERAGE(Connections[PlannedTurn]), KEEPFILTERS(Connections[Status]="passed")))
+		formatString: 0.0
+		displayFolder: 衔接指标
+		lineageTag: ca206493-9508-57cc-858e-c407b8c3308a
+
+	measure 平均实际过站 = IF([通过组数]>=30, CALCULATE(AVERAGE(Connections[ActualTurn]), KEEPFILTERS(Connections[Status]="passed")))
+		formatString: 0.0
+		displayFolder: 衔接指标
+		lineageTag: c290b9bd-e1c2-5c34-94e6-307c354b3536
+
+	measure 平均过站偏差 = IF([通过组数]>=30, CALCULATE(AVERAGE(Connections[TurnDifference]), KEEPFILTERS(Connections[Status]="passed")))
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 衔接指标
+		lineageTag: 3ddab2e2-c82d-598a-b4bb-d5828f2b11d4
+
+	measure 后序出发平均延误 = IF([通过组数]>=30, CALCULATE(AVERAGE(Connections[NextDepDelay]), KEEPFILTERS(Connections[Status]="passed")))
+		formatString: 0.0
+		displayFolder: 衔接指标
+		lineageTag: 80d9a7ba-1d5b-5a3f-945b-e0464b6ac54b
+
+	measure 当前衔接编号 =
+			VAR __Selected=SELECTEDVALUE(Connections[PairID])
+			VAR __Default=SELECTEDVALUE(ReportMonth[DefaultPairID])
+			VAR __DefaultVisible=CALCULATE(COUNTROWS(Connections),KEEPFILTERS(Connections[PairID]=__Default))
+			RETURN IF(NOT HASONEVALUE(ReportMonth[MonthKey]),BLANK(),
+			    IF(NOT ISBLANK(__Selected),__Selected,
+			        IF(ISFILTERED(Connections[PairID]),BLANK(),
+			            IF(__DefaultVisible>0,__Default,CALCULATE(MIN(Connections[PairID]),KEEPFILTERS(Connections[Status]="passed"))))))
+		displayFolder: 航段追溯
+		lineageTag: 01de918a-99cb-5982-b8c6-04797efabecf
+
+	measure 状态 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[StatusLabel]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: ad0e4dc2-8299-53fb-8213-ca34c5d55de9
+
+	measure 尾号 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[TailNumber]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 38631d47-3f8f-50c8-a52d-0aedccc21a20
+
+	measure 前序航班 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevFlight]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 5e1d422b-2182-5e5b-9aed-66305ae6f492
+
+	measure 后序航班 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextFlight]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 07c7020e-0a6b-5f19-b72a-faa957f9a3ca
+
+	measure 前序航线 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevRoute]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 77b56620-1998-57eb-a1c7-2dc6612e0338
+
+	measure 后序航线 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextRoute]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: f5772ea0-804e-5e2f-806d-d2912525cff7
+
+	measure 本组计划过站 = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[PlannedTurn]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "#,0"))
+		displayFolder: 航段追溯
+		lineageTag: 75990626-070b-5ee9-a1cc-99b5f733ff70
+
+	measure 本组实际过站 = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[ActualTurn]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "#,0"))
+		displayFolder: 航段追溯
+		lineageTag: 9cc6424c-8fa0-5a58-a15b-7bc178a2e03b
+
+	measure 本组过站偏差 = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[TurnDifference]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "+0;-0;0"))
+		displayFolder: 航段追溯
+		lineageTag: 5dc4deb6-2f52-5080-adda-ceb1ac4afecb
+
+	measure 前序计划到达UTC = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[PrevScheduledArrivalUTC]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "yyyy-MM-dd HH:mm"))
+		displayFolder: 航段追溯
+		lineageTag: 1e0a04a1-cd05-569f-bdb1-da96ee90f374
+
+	measure 前序实际到达UTC = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[PrevActualArrivalUTC]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "yyyy-MM-dd HH:mm"))
+		displayFolder: 航段追溯
+		lineageTag: 1e52c304-b102-5779-950b-8c6251e930c2
+
+	measure 后序计划出发UTC = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[NextScheduledDepartureUTC]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "yyyy-MM-dd HH:mm"))
+		displayFolder: 航段追溯
+		lineageTag: 65420a60-7a32-57a9-95cb-67a9a22abba0
+
+	measure 后序实际出发UTC = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[NextActualDepartureUTC]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "yyyy-MM-dd HH:mm"))
+		displayFolder: 航段追溯
+		lineageTag: 191ae1fd-9636-53cd-95ef-3c3d3c86b2aa
+
+	measure 前序日期 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevFlightDate]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 8869bf76-d19e-52e2-aa46-465911fe6232
+
+	measure 前序计划出发 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevCRSDepTime]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 681345c7-2604-533f-8f6c-c7bf43f2ea9d
+
+	measure 前序实际出发 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevDepTime]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 6365fce3-2ef6-5646-8da2-ec47f17cf4c8
+
+	measure 前序计划到达 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevCRSArrTime]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 66d908cb-0d70-5fcf-9e45-016636689b75
+
+	measure 前序实际到达 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevArrTime]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 4043d368-1938-5168-84da-98613a51fbb1
+
+	measure 前序出发延误原值 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevDepDelayRaw]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 10ff133f-4101-50eb-acf3-c3302708eb3a
+
+	measure 前序到达延误原值 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevArrDelayRaw]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: dca422e0-c82d-5245-9227-bd3178eb08cf
+
+	measure 前序源月份 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevSourceMonth]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: e817aecf-441e-58f6-8044-9a28b52c59a0
+
+	measure 前序记录序号 = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[PrevRecordNo]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "#,0"))
+		displayFolder: 航段追溯
+		lineageTag: c1a2d038-e098-5615-8de8-ec4ca573131c
+
+	measure 前序压缩包路径 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevArchive]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 74d732b5-40ea-5da8-b9ce-89d05b0fee95
+
+	measure 前序CSV成员 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[PrevMember]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: d7b7926e-9c5c-5102-b860-a6523318d49b
+
+	measure 后序日期 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextFlightDate]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 482e9c50-4077-55e7-955d-b48ac10408d8
+
+	measure 后序计划出发 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextCRSDepTime]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 63a1d8e6-9175-57b6-b8f4-399c3c925f2e
+
+	measure 后序实际出发 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextDepTime]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: e1bb0a99-fd39-5f2e-b926-1d070caff769
+
+	measure 后序计划到达 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextCRSArrTime]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 58d3c5fa-1475-5236-b3e9-9c37d48857ac
+
+	measure 后序实际到达 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextArrTime]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 1237e2a8-370a-5284-a568-000c697fd2f3
+
+	measure 后序出发延误原值 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextDepDelayRaw]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 73ab26fc-28ef-5e90-8a48-71b725378967
+
+	measure 后序到达延误原值 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextArrDelayRaw]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 11414a62-5cfb-5976-8700-a1080f9ab8df
+
+	measure 后序源月份 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextSourceMonth]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 32b58201-2f5f-5469-9497-20da08508e74
+
+	measure 后序记录序号 = VAR __PairKey=[当前衔接编号] VAR __Value=CALCULATE(SELECTEDVALUE(Connections[NextRecordNo]), REMOVEFILTERS(), Connections[PairID]=__PairKey) RETURN IF(ISBLANK(__Value), "—", FORMAT(__Value, "#,0"))
+		displayFolder: 航段追溯
+		lineageTag: 2181d6eb-ce38-566d-8e20-0f376040e234
+
+	measure 后序压缩包路径 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextArchive]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 21d70e76-9eae-5aa5-a50c-b0ddb22220bd
+
+	measure 后序CSV成员 = VAR __PairKey=[当前衔接编号] RETURN CALCULATE(SELECTEDVALUE(Connections[NextMember]), REMOVEFILTERS(), Connections[PairID]=__PairKey)
+		displayFolder: 航段追溯
+		lineageTag: 9782e04c-d037-5cbc-b46a-4c03710bbd44
+
+	measure 前序原始值 = SWITCH(SELECTEDVALUE(RawFields[Field]), "date", [前序日期], "flight", [前序航班], "route", [前序航线], "crsdep", [前序计划出发], "dep", [前序实际出发], "crsarr", [前序计划到达], "arr", [前序实际到达], "depdelay", [前序出发延误原值], "arrdelay", [前序到达延误原值], "source", [前序源月份] & " / 数据记录 " & [前序记录序号] & "（CSV行 " & [前序CSV行号] & "）", "—")
+		displayFolder: 航段追溯
+		lineageTag: a82f31e8-6b78-55bb-884b-367ab35d693f
+
+	measure 后序原始值 = SWITCH(SELECTEDVALUE(RawFields[Field]), "date", [后序日期], "flight", [后序航班], "route", [后序航线], "crsdep", [后序计划出发], "dep", [后序实际出发], "crsarr", [后序计划到达], "arr", [后序实际到达], "depdelay", [后序出发延误原值], "arrdelay", [后序到达延误原值], "source", [后序源月份] & " / 数据记录 " & [后序记录序号] & "（CSV行 " & [后序CSV行号] & "）", "—")
+		displayFolder: 航段追溯
+		lineageTag: 51d2ca96-a78d-52c3-bb44-236bab5deb77
+
+	measure 当前衔接说明 = IF(ISBLANK([当前衔接编号]),"当前筛选下无可显示的衔接，请重新选择编号",[尾号] & "  ·  " & [前序航班] & " " & [前序航线] & "  /  " & [后序航班] & " " & [后序航线])
+		displayFolder: 航段追溯
+		lineageTag: 8b3b6036-2635-589f-8a1a-292bfc449996
+
+	measure 异常阻断说明 =
+			VAR __PairKey=[当前衔接编号]
+			VAR __Row=CALCULATE(SELECTEDVALUE(Connections[BlockerRecordNo]),REMOVEFILTERS(),Connections[PairID]=__PairKey)
+			VAR __Month=CALCULATE(SELECTEDVALUE(Connections[BlockerSourceMonth]),REMOVEFILTERS(),Connections[PairID]=__PairKey)
+			VAR __Flight=CALCULATE(SELECTEDVALUE(Connections[BlockerFlight]),REMOVEFILTERS(),Connections[PairID]=__PairKey)
+			VAR __Status=CALCULATE(SELECTEDVALUE(Connections[BlockerTimeStatus]),REMOVEFILTERS(),Connections[PairID]=__PairKey)
+			RETURN IF(ISBLANK(__PairKey),"请选择当前月份内的衔接",IF(ISBLANK(__Row),"该组未发现可定位的同尾号异常阻断记录","阻断 " & __Flight & " · " & __Status & " · " & __Month & " / 数据记录 " & FORMAT(__Row,"0") & "（CSV行 " & FORMAT(__Row+1,"0") & "）"))
+		displayFolder: 航段追溯
+		lineageTag: 4ba9d8d1-f880-5a97-bec0-d8e42ef7c2c4
+
+	measure 前序CSV行号 = VAR __PairKey=[当前衔接编号] VAR __Row=CALCULATE(SELECTEDVALUE(Connections[PrevRecordNo]),REMOVEFILTERS(),Connections[PairID]=__PairKey) RETURN IF(NOT ISBLANK(__Row),FORMAT(__Row+1,"0"))
+		displayFolder: 航段追溯
+		lineageTag: 41a7be54-e206-50b6-b422-19a0eb73298e
+
+	measure 后序CSV行号 = VAR __PairKey=[当前衔接编号] VAR __Row=CALCULATE(SELECTEDVALUE(Connections[NextRecordNo]),REMOVEFILTERS(),Connections[PairID]=__PairKey) RETURN IF(NOT ISBLANK(__Row),FORMAT(__Row+1,"0"))
+		displayFolder: 航段追溯
+		lineageTag: 41c3eb62-5092-5881-81e6-ad1fec7c21bc
+
+	column PairID
+		dataType: string
+		lineageTag: 5fb4c5f9-02cc-525c-83b1-7fbad0e16ca6
+		summarizeBy: none
+		sourceColumn: PairID
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 18b60556-f16a-5397-955e-849707aadb9a
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column AirlineKey
+		dataType: int64
+		isHidden
+		lineageTag: bcc4977e-4680-59ac-b3d8-ed6bd69b8820
+		summarizeBy: none
+		sourceColumn: AirlineKey
+
+	column Hour
+		dataType: int64
+		isHidden
+		lineageTag: aa432820-4cd1-5e41-92e9-b143d41c1d1f
+		summarizeBy: none
+		sourceColumn: Hour
+
+	column Status
+		dataType: string
+		isHidden
+		lineageTag: dcde0882-e670-52a1-8779-5eaa86d84640
+		summarizeBy: none
+		sourceColumn: Status
+
+	column StatusLabel
+		dataType: string
+		lineageTag: d1e2b245-f3f0-5ea0-8271-81ac517d8a0a
+		summarizeBy: none
+		sourceColumn: StatusLabel
+
+	column TailNumber
+		dataType: string
+		lineageTag: 0577a766-8d61-531e-94ad-847402089123
+		summarizeBy: none
+		sourceColumn: TailNumber
+
+	column PrevOrigin
+		dataType: string
+		isHidden
+		lineageTag: 6e88f452-f495-516a-acf7-b83eb04b30c7
+		summarizeBy: none
+		sourceColumn: PrevOrigin
+
+	column PrevDestination
+		dataType: string
+		isHidden
+		lineageTag: 5c399e3c-8e8e-5529-a1c3-dc687a608208
+		summarizeBy: none
+		sourceColumn: PrevDestination
+
+	column NextOrigin
+		dataType: string
+		isHidden
+		lineageTag: 38e0e394-745e-558e-aeb8-3f3c5c95ef58
+		summarizeBy: none
+		sourceColumn: NextOrigin
+
+	column NextDestination
+		dataType: string
+		isHidden
+		lineageTag: 96eaf8df-d41f-592c-839c-4a8fd3f49a64
+		summarizeBy: none
+		sourceColumn: NextDestination
+
+	column PrevFlight
+		dataType: string
+		lineageTag: 464000b3-8da6-5171-a967-2c97a885ad1b
+		summarizeBy: none
+		sourceColumn: PrevFlight
+
+	column NextFlight
+		dataType: string
+		lineageTag: 44a93262-96a3-5060-a43b-425214314783
+		summarizeBy: none
+		sourceColumn: NextFlight
+
+	column PrevRoute
+		dataType: string
+		isHidden
+		lineageTag: a9ff20c6-d1ab-5edc-a8b2-57bc21b1471d
+		summarizeBy: none
+		sourceColumn: PrevRoute
+
+	column NextRoute
+		dataType: string
+		isHidden
+		lineageTag: 249bbe87-e07e-586f-a0e3-0b3d7d8fd053
+		summarizeBy: none
+		sourceColumn: NextRoute
+
+	column PlannedTurn
+		dataType: int64
+		isHidden
+		lineageTag: 90a42021-9f00-5ed2-ab48-7abf90c1ba71
+		summarizeBy: none
+		sourceColumn: PlannedTurn
+
+	column ActualTurn
+		dataType: int64
+		isHidden
+		lineageTag: 46dd5aeb-0e8c-5149-9e5f-e22d8a15b070
+		summarizeBy: none
+		sourceColumn: ActualTurn
+
+	column TurnDifference
+		dataType: int64
+		isHidden
+		lineageTag: f07e6678-17a0-57ac-90a5-c45fea344bd3
+		summarizeBy: none
+		sourceColumn: TurnDifference
+
+	column PrevArrDelay
+		dataType: int64
+		isHidden
+		lineageTag: 55c3e9d1-2132-56a6-a891-e71fb87a00df
+		summarizeBy: none
+		sourceColumn: PrevArrDelay
+
+	column NextDepDelay
+		dataType: int64
+		isHidden
+		lineageTag: 94d42b7b-c712-57ae-83d8-b60eb8d7df86
+		summarizeBy: none
+		sourceColumn: NextDepDelay
+
+	column PrevScheduledArrivalUTC
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 61702a85-77b9-54ad-89a8-ad375dbc131b
+		summarizeBy: none
+		sourceColumn: PrevScheduledArrivalUTC
+
+	column PrevActualArrivalUTC
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 38f06ae6-327c-56d7-8f5e-efd7e3f1e6ed
+		summarizeBy: none
+		sourceColumn: PrevActualArrivalUTC
+
+	column NextScheduledDepartureUTC
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 6503e9d7-e8ff-5d04-90ed-11ca24924c69
+		summarizeBy: none
+		sourceColumn: NextScheduledDepartureUTC
+
+	column NextActualDepartureUTC
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: d9fbcbf7-cfa7-5239-8992-4c864b418fd2
+		summarizeBy: none
+		sourceColumn: NextActualDepartureUTC
+
+	column PrevSourceMonth
+		dataType: string
+		isHidden
+		lineageTag: bcb3dbfd-4910-5c96-b1a8-b2973fcf78e0
+		summarizeBy: none
+		sourceColumn: PrevSourceMonth
+
+	column PrevRecordNo
+		dataType: int64
+		isHidden
+		lineageTag: 7f00a904-3911-5e09-9b2a-1bfbac17bb65
+		summarizeBy: none
+		sourceColumn: PrevRecordNo
+
+	column NextSourceMonth
+		dataType: string
+		isHidden
+		lineageTag: b8aa394f-23c1-5fa1-86dc-e48582e6516d
+		summarizeBy: none
+		sourceColumn: NextSourceMonth
+
+	column NextRecordNo
+		dataType: int64
+		isHidden
+		lineageTag: e557cbcd-44b8-5bee-a545-f890840d4de4
+		summarizeBy: none
+		sourceColumn: NextRecordNo
+
+	column PrevArchive
+		dataType: string
+		isHidden
+		lineageTag: 60f3ee39-3c25-5dfe-b3dc-91eaa9bbc16d
+		summarizeBy: none
+		sourceColumn: PrevArchive
+
+	column PrevMember
+		dataType: string
+		isHidden
+		lineageTag: fde94c82-6991-575d-b577-7bf1c17a8404
+		summarizeBy: none
+		sourceColumn: PrevMember
+
+	column PrevSHA256
+		dataType: string
+		isHidden
+		lineageTag: 2955267f-67c9-5175-9a83-b9388cade06d
+		summarizeBy: none
+		sourceColumn: PrevSHA256
+
+	column NextArchive
+		dataType: string
+		isHidden
+		lineageTag: 9f5beb33-2b9f-53cc-8024-ebf511bbb120
+		summarizeBy: none
+		sourceColumn: NextArchive
+
+	column NextMember
+		dataType: string
+		isHidden
+		lineageTag: 6855faee-c14e-5af6-be6c-a2e35b03c6af
+		summarizeBy: none
+		sourceColumn: NextMember
+
+	column NextSHA256
+		dataType: string
+		isHidden
+		lineageTag: 4a4642a8-1934-5ffe-8dae-83ebab3b2c77
+		summarizeBy: none
+		sourceColumn: NextSHA256
+
+	column PrevFlightDate
+		dataType: string
+		isHidden
+		lineageTag: bb728f19-8e5e-57a8-82a4-5cf655f2abd4
+		summarizeBy: none
+		sourceColumn: PrevFlightDate
+
+	column PrevCRSDepTime
+		dataType: string
+		isHidden
+		lineageTag: cb9fe2e9-420c-5496-906b-d201ddc2c82d
+		summarizeBy: none
+		sourceColumn: PrevCRSDepTime
+
+	column PrevCRSArrTime
+		dataType: string
+		isHidden
+		lineageTag: b8635376-f83a-5893-aaa6-c04d583daa69
+		summarizeBy: none
+		sourceColumn: PrevCRSArrTime
+
+	column PrevDepTime
+		dataType: string
+		isHidden
+		lineageTag: 6e68c0df-589a-5d43-a311-27953dfc3f19
+		summarizeBy: none
+		sourceColumn: PrevDepTime
+
+	column PrevArrTime
+		dataType: string
+		isHidden
+		lineageTag: c56a9a96-9856-5c54-9c63-893334e698d9
+		summarizeBy: none
+		sourceColumn: PrevArrTime
+
+	column PrevDepDelayRaw
+		dataType: string
+		isHidden
+		lineageTag: 8d9c690c-f36d-55f3-b618-e29a2b4cfb65
+		summarizeBy: none
+		sourceColumn: PrevDepDelayRaw
+
+	column PrevArrDelayRaw
+		dataType: string
+		isHidden
+		lineageTag: 2378991b-66cd-5067-bc8d-3c38649d8671
+		summarizeBy: none
+		sourceColumn: PrevArrDelayRaw
+
+	column NextFlightDate
+		dataType: string
+		isHidden
+		lineageTag: 92555efa-193e-58eb-919e-3afa8c8c9e61
+		summarizeBy: none
+		sourceColumn: NextFlightDate
+
+	column NextCRSDepTime
+		dataType: string
+		isHidden
+		lineageTag: fff6acc1-37e1-5773-bdf8-6ee9a5ba56ee
+		summarizeBy: none
+		sourceColumn: NextCRSDepTime
+
+	column NextCRSArrTime
+		dataType: string
+		isHidden
+		lineageTag: e2a7ef5c-ed02-5bb6-8012-0e3acb587a06
+		summarizeBy: none
+		sourceColumn: NextCRSArrTime
+
+	column NextDepTime
+		dataType: string
+		isHidden
+		lineageTag: 2c360aee-5429-519a-b6d8-5cc3e69c3904
+		summarizeBy: none
+		sourceColumn: NextDepTime
+
+	column NextArrTime
+		dataType: string
+		isHidden
+		lineageTag: 07c354a3-e911-57d2-8066-091ffc4d31fd
+		summarizeBy: none
+		sourceColumn: NextArrTime
+
+	column NextDepDelayRaw
+		dataType: string
+		isHidden
+		lineageTag: a6a86c7d-c2ea-5d3c-a9e4-8f4bd7b86607
+		summarizeBy: none
+		sourceColumn: NextDepDelayRaw
+
+	column NextArrDelayRaw
+		dataType: string
+		isHidden
+		lineageTag: 63fb85da-d209-5f82-b394-a2912fad1066
+		summarizeBy: none
+		sourceColumn: NextArrDelayRaw
+
+	column BlockerSourceMonth
+		dataType: string
+		isHidden
+		lineageTag: 2a4f5d66-9e21-5a47-ac2b-972d54fc5212
+		summarizeBy: none
+		sourceColumn: BlockerSourceMonth
+
+	column BlockerRecordNo
+		dataType: int64
+		isHidden
+		lineageTag: 82a943e2-7c2c-533e-b9af-9219bbf79329
+		summarizeBy: none
+		sourceColumn: BlockerRecordNo
+
+	column BlockerIsCancelled
+		dataType: boolean
+		isHidden
+		lineageTag: 96f4940f-de9b-5cc7-9216-c6d111c78ceb
+		summarizeBy: none
+		sourceColumn: BlockerIsCancelled
+
+	column BlockerIsDiverted
+		dataType: boolean
+		isHidden
+		lineageTag: 229e752b-d6ae-5957-aa2c-3d47c39ebc93
+		summarizeBy: none
+		sourceColumn: BlockerIsDiverted
+
+	column BlockerTimeStatus
+		dataType: string
+		isHidden
+		lineageTag: 1688743a-d804-5a83-bffd-838be7709bf7
+		summarizeBy: none
+		sourceColumn: BlockerTimeStatus
+
+	column BlockerFlight
+		dataType: string
+		isHidden
+		lineageTag: d944ced7-b087-5b17-9b71-9a7efa591e73
+		summarizeBy: none
+		sourceColumn: BlockerFlight
+
+	column BlockerScheduledDepartureUTC
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd HH:mm
+		lineageTag: 1ee57807-b0be-58cf-8118-b264ddbe598a
+		summarizeBy: none
+		sourceColumn: BlockerScheduledDepartureUTC
+
+	column BatchID
+		dataType: string
+		isHidden
+		lineageTag: 3998a894-7f43-5882-9951-b67170a81fde
+		summarizeBy: none
+		sourceColumn: BatchID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Connections = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="ord_v3_connections"]}[Data]
+				in
+				    Source
+

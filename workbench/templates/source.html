@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}原始航班记录 · {{ case.title }}{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('case_detail', case_id=case.case_id) }}">返回工单</a>
+  <div class="page-heading">
+    <div><h1>{{ '前序' if leg == 'prev' else '后序' }}航班原始记录</h1>
+    <p class="muted">{{ source.archive }} · 数据记录 {{ '{:,}'.format(source.number) }} · CSV 第 {{ '{:,}'.format(source.number + 1) }} 行</p></div>
+  </div>
+  <section class="panel section">
+    <dl class="facts">{% for field, value in source.fields %}<div><dt>{{ field }}</dt><dd>{{ value or '—' }}</dd></div>{% endfor %}</dl>
+    <p class="footnote note">文件校验通过 · SHA-256 {{ source.sha256 }}</p>
+  </section>
+{% endblock %}

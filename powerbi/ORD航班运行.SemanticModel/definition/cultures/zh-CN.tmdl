@@ -1,0 +1,1288 @@
+cultureInfo zh-CN
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "operations.column": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Operations",
+			          "ConceptualProperty": "取消率"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "取消率": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "operations.column1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Operations",
+			          "ConceptualProperty": "延误率"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "延误率 · ≥15分钟": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "operations.column2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Operations",
+			          "ConceptualProperty": "航段量"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "航段量": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "operations.column3": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Operations",
+			          "ConceptualProperty": "平均延误分钟"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "平均延误/分": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "平均延误 · 分钟": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "airlines.code": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Airlines",
+			          "ConceptualProperty": "Code"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "航司": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "平均过站偏差"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "实际−计划过站 · 分钟": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "排除组数"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "核验排除": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "候选组数"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "候选衔接组": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.pairid": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "PairID"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "衔接编号": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.tailnumber": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "TailNumber"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "尾号": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.prevflight": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "PrevFlight"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "前序航班": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.nextflight": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "NextFlight"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "后序航班": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.prevroute": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "PrevRoute"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "前序航线": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.nextroute": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "NextRoute"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "后序航线": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.plannedturn": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "PlannedTurn"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "计划/分": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.actualturn": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "ActualTurn"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "实际/分": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.turndifference": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "TurnDifference"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "偏差/分": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.statuslabel": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "StatusLabel"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "核验状态": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column3": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "通过组数"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "核验通过": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column4": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "本组计划过站"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "计划过站 · 分钟": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column5": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "后序原始值"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "原始值": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column6": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "后序压缩包路径"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "后序源压缩包": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.utc": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "前序计划到达UTC"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "前序计划到达UTC": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column7": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "前序原始值"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "原始值": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column8": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "异常阻断说明"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "异常阻断核验": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column9": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "当前衔接说明"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "未选择编号时展示通过样例；从明细钻取可查看所选记录": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column10": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "状态"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "核验状态": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column11": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "本组实际过站"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "实际过站 · 分钟": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.utc1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "后序实际出发UTC"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "后序实际出发UTC": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column12": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "前序压缩包路径"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "前序源压缩包": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.utc2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "前序实际到达UTC"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "前序实际到达UTC": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.column13": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "本组过站偏差"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "实际−计划 · 分钟": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "connections.utc3": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Connections",
+			          "ConceptualProperty": "后序计划出发UTC"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "后序计划出发UTC": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "rawfields.label": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RawFields",
+			          "ConceptualProperty": "Label"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "原始字段": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "座位利用率"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "座位利用率 · 人次/座位": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "座位利用率": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "前十航线旅客"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "旅客人次": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "前八航司座位"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "可用座位": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column3": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "运力可用座位"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "可用座位总数": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "可用座位": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.carriercode": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "CarrierCode"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "承运人": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.route": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "Route"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "航线": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column4": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "运力执行航班"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "T100执行": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "执行航班数": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column5": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "运力旅客人次"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "旅客人次": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "准点库非取消数_匹配"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "准点库非取消": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column_1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "执行量差异_匹配"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "执行量差异": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.coverage": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "Coverage"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "数据覆盖": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column6": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "日均执行环比"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "日均执行 · 相邻月环比": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "日均班次环比": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column7": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "对比月旅客"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "所选月旅客人次": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "本月人次": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column8": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "上月旅客"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "上月人次": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column9": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "旅客变化"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "人次变化": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column10": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "旅客环比"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "人次环比": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "旅客人次 · 相邻月环比": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column11": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "对比月日均执行"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "本月日均班次": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "所选月日均执行班次": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column12": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "利用率百分点变化"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "利用率变化": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column13": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "跨月覆盖状态"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "两月覆盖": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100routes.column14": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Routes",
+			          "ConceptualProperty": "比较月份说明"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "比较月份说明": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100airports.otherairport": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Airports",
+			          "ConceptualProperty": "OtherAirport"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "对端机场": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100carriers.carriercode": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Carriers",
+			          "ConceptualProperty": "CarrierCode"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "承运人": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "t100months.monthlabel": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "T100Months",
+			          "ConceptualProperty": "MonthLabel"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "月份": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

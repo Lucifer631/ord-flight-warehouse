@@ -1,0 +1,163 @@
+"""REFERENCE ONLY: original adjacency algorithm, not the current CLI.
+Use scripts/rebuild_connections.py for the portable implementation.
+"""
+"""Rebuild ORD adjacency over the complete available window; never change old facts."""
+from pathlib import Path
+from collections import defaultdict, Counter
+from bisect import bisect_left
+import json, hashlib, datetime, itertools, csv
+import pyodbc
+import pyarrow.parquet as pq
+import pandas as pd
+
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'scripts'))
+from common import settings,connection_string
+CFG=settings()
+CODE_ROOT=Path(__file__).resolve().parents[1]
+ROOT=CODE_ROOT
+(ROOT/'results').mkdir(parents=True,exist_ok=True)
+STAGE=Path(CFG['ontime_source'])/'data/staging'
+REPORT=ROOT
+CS=connection_string(CFG)
+CHECKS=('airport_mismatch','departure_order_ambiguous','planned_time_inversion','actual_time_inversion','gap_too_long','unpositioned_blocker','intervening_abnormal_leg')
+HINT=' OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)'
+
+def dump(name,data):
+    (ROOT/'results'/name).write_text(json.dumps(data,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+
+def rows(c,q):
+    cur=c.cursor().execute(q)
+    names=[x[0] for x in cur.description]
+    return [dict(zip(names,r)) for r in cur]
+
+def build():
+    c=pyodbc.connect(CS,autocommit=True)
+    assert c.execute("SELECT CONVERT(nvarchar(200),value) FROM sys.extended_properties WHERE class=0 AND name='FlightDW.project'").fetchval()=='ORD-flight-warehouse-trial-v1'
+    core=rows(c,'SELECT source_month,COUNT(*) n FROM dwd.fact_flight GROUP BY source_month')
+    # Keep original concatenation indices and pandas anchor sorting for exact rule compatibility.
+    frames=[];offset=0; source_counts={}
+    anchorcols=['blocker_scheduled_departure_utc','blocker_actual_departure_utc']
+    for month in CFG['months']:
+        pf=pq.ParquetFile(STAGE/f'legs_{month}.parquet');source_counts[month]=pf.metadata.num_rows
+        for batch in pf.iter_batches(columns=['source_month','record_no','Tail_Number','time_status',*anchorcols],batch_size=65536):
+            df=batch.to_pandas();df.index=range(offset,offset+len(df));offset+=len(df)
+            frames.append(df[(df.time_status!='trusted') & (df.Tail_Number!='')])
+    known=pd.concat(frames); anchors=[]
+    for column in anchorcols:
+        ix=defaultdict(list)
+        for idx,tail,ts in known.dropna(subset=[column]).sort_values(column)[['Tail_Number',column]].itertuples():
+            ix[tail].append((ts.value//10**9,idx))
+        anchors.append(ix)
+    unknown=known[known[anchorcols].isna().all(axis=1)].reset_index().drop_duplicates('Tail_Number').set_index('Tail_Number')['index'].to_dict()
+    refs={idx:(r.source_month,int(r.record_no)) for idx,r in known.iterrows()}
+    fkrefs={(m,int(n)):int(k) for m,n,k in c.execute("SELECT source_month,record_no,flight_key FROM dwd.fact_flight WHERE time_status<>'trusted'"+HINT)}
+    ordkey=c.execute("SELECT airport_key FROM dwd.dim_airport WHERE airport_code='ORD'").fetchval()
+    cur=c.cursor().execute("SELECT flight_key,source_month,record_no,tail_number,origin_airport_key,dest_airport_key,scheduled_departure_utc,scheduled_arrival_utc,actual_departure_utc,actual_arrival_utc FROM dwd.fact_flight WHERE time_status='trusted' AND COALESCE(tail_number,'')<>'' ORDER BY tail_number,actual_departure_utc,source_month,record_no"+HINT)
+    output=[]; expected_keys=[]; trusted_count=0
+    for tail,group in itertools.groupby(cur,key=lambda r:r[3]):
+        legs=list(group);trusted_count+=len(legs);ties=Counter(r[8] for r in legs)
+        for p,n in zip(legs,legs[1:]):
+            if p[5]!=ordkey and n[4]!=ordkey:continue
+            plan=int((n[6]-p[7]).total_seconds()/60);actual=int((n[8]-p[9]).total_seconds()/60)
+            flags=[p[5]!=n[4],ties[p[8]]>1 or ties[n[8]]>1,plan<=0,actual<=0,max(plan,actual)>1440,False,False]
+            block=unknown.get(tail)
+            if block is not None:flags[5]=True
+            else:
+                for ix,begin,end in [(anchors[0],p[6],n[6]),(anchors[1],p[8],n[8])]:
+                    if begin>end:continue
+                    poss=ix.get(tail,()); epoch=datetime.datetime(1970,1,1)
+                    i=bisect_left(poss,(int((begin-epoch).total_seconds()),-1))
+                    if i<len(poss) and poss[i][0]<=int((end-epoch).total_seconds()):
+                        block=poss[i][1];flags[6]=True;break
+            status=next((reason for fail,reason in zip(flags,CHECKS) if fail),'passed')
+            blockkey=fkrefs[refs[block]] if block is not None else None
+            output.append((int(p[0]),int(n[0]),'2025-03',n[1],status,plan,actual,actual-plan,blockkey,*map(int,flags)))
+            expected_keys.append((p[1],int(p[2]),n[1],int(n[2])))
+    print('Global trusted rows',trusted_count,'ORD candidates',len(output),flush=True)
+    assert len(output)==len(set((r[0],r[1]) for r in output))
+    passed=[r for r in output if r[4]=='passed']
+    assert len(passed)==len(set(r[0] for r in passed))==len(set(r[1] for r in passed))
+    old={tuple(r[:2]):tuple(r[2:]) for r in c.execute("SELECT f.prev_flight_key,f.next_flight_key,f.owner_month,f.status,f.planned_turn_minutes,f.actual_turn_minutes,f.turn_difference_minutes,f.blocker_flight_key FROM dwd.fact_connection f JOIN dwd.fact_flight p ON p.flight_key=f.prev_flight_key JOIN dwd.fact_flight n ON n.flight_key=f.next_flight_key WHERE f.owner_month='2025-03' AND (p.dest_airport_key=? OR n.origin_airport_key=?)"+HINT,ordkey,ordkey)}
+    new={(r[0],r[1]):tuple(r[3:9]) for r in output if r[3]=='2025-03'}
+    diffs=[{'keys':k,'old':old.get(k),'new':new.get(k)} for k in old.keys()|new.keys() if old.get(k)!=new.get(k)]
+    dump('march_pair_comparison.json',{'old_count':len(old),'new_count':len(new),'differences':diffs})
+    assert not diffs, f'March regression: {len(diffs)} differences'
+    # Independent persisted golden adjacency set, produced by the original pandas implementation.
+    golden=pq.read_table(STAGE/'pairs_2025-03.parquet',columns=['prev_source_month','prev_record_no','next_source_month','next_record_no','prev_Dest','next_Origin']).to_pandas()
+    golden=golden[(golden.prev_Dest=='ORD')|(golden.next_Origin=='ORD')]
+    gs=set(golden.iloc[:,:4].itertuples(index=False,name=None))
+    actualkeys=set(k for k in expected_keys if '2025-03' in (k[0],k[2]))
+    assert gs==actualkeys,(len(gs-actualkeys),len(actualkeys-gs))
+    # Create isolated versioned data. All changes published in one transaction.
+    c.autocommit=False
+    try:
+        c.execute("EXEC sp_getapplock @Resource=N'ORD-month-report-v3',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=1000")
+        if c.execute("SELECT OBJECT_ID('dwd.ord_report_connection_v3')").fetchval() is None:
+            c.execute('''CREATE TABLE dwd.ord_report_connection_v3(
+            prev_flight_key bigint NOT NULL REFERENCES dwd.fact_flight(flight_key),
+            next_flight_key bigint NOT NULL REFERENCES dwd.fact_flight(flight_key),
+            window_month char(7) NOT NULL,owner_month char(7) NOT NULL,status varchar(48) NOT NULL,
+            planned_turn_minutes int NOT NULL,actual_turn_minutes int NOT NULL,turn_difference_minutes int NOT NULL,
+            blocker_flight_key bigint NULL REFERENCES dwd.fact_flight(flight_key),
+            fails_airport_mismatch bit NOT NULL,fails_departure_order_ambiguous bit NOT NULL,
+            fails_planned_time_inversion bit NOT NULL,fails_actual_time_inversion bit NOT NULL,
+            fails_gap_too_long bit NOT NULL,fails_unpositioned_blocker bit NOT NULL,fails_intervening_abnormal_leg bit NOT NULL,
+            batch_id uniqueidentifier NOT NULL DEFAULT('11111111-2025-0300-0000-000000000003'),
+            PRIMARY KEY(prev_flight_key,next_flight_key))''')
+        c.execute('DELETE FROM dwd.ord_report_connection_v3')
+        loader=c.cursor();loader.fast_executemany=True
+        loader.executemany('INSERT dwd.ord_report_connection_v3('+','.join(['prev_flight_key','next_flight_key','window_month','owner_month','status','planned_turn_minutes','actual_turn_minutes','turn_difference_minutes','blocker_flight_key']+['fails_'+s for s in CHECKS])+') VALUES('+','.join('?'*16)+')',output)
+        # Reuse exact accepted trace projection, with only the fact relation changed.
+        trace=c.execute("SELECT OBJECT_DEFINITION(OBJECT_ID('ads.connection_trace'))").fetchval()
+        trace=trace[trace.upper().index('VIEW '):].replace('VIEW ads.connection_trace','CREATE OR ALTER VIEW ads.ord_v3_connection_trace',1).replace('dwd.fact_connection c','dwd.ord_report_connection_v3 c')
+        c.execute(trace)
+        original=(REPORT/'01_powerbi_views.sql').read_text(encoding='utf-8-sig')
+        import re
+        ops=re.search(r'CREATE OR ALTER VIEW ads.pbi_ord_operations AS(.*?)\nGO',original,re.S).group(1)
+        ops=ops.replace('20250301 AND 20250331','20250201 AND 20250430')
+        c.execute('CREATE OR ALTER VIEW ads.ord_v3_operations_source AS'+ops)
+        conn=re.search(r'CREATE OR ALTER VIEW ads.pbi_ord_connections AS(.*?)\nGO',original,re.S).group(1)
+        conn=conn.replace('ads.connection_trace t','ads.ord_v3_connection_trace t').replace("t.owner_month='2025-03' AND ",'')
+        c.execute('CREATE OR ALTER VIEW ads.ord_v3_connections_source AS'+conn)
+        # Materialized imports avoid large grants during parallel Power BI refresh.
+        for name,query in [
+            ('operations','SELECT * FROM ads.ord_v3_operations_source'),
+            ('connections','SELECT * FROM ads.ord_v3_connections_source'),
+            ('source_quality',"SELECT source_month AS MonthKey,COUNT(*) AS SourceRows,SUM(CASE WHEN time_status='trusted' THEN 1 ELSE 0 END) AS TrustedRows,SUM(CASE WHEN time_status='inconsistent_reported_time' THEN 1 ELSE 0 END) AS TimeConflictRows FROM dwd.fact_flight GROUP BY source_month")]:
+            c.execute(f'DROP TABLE IF EXISTS dws.ord_v3_{name}')
+            c.execute(f'SELECT * INTO dws.ord_v3_{name} FROM ({query}) q'+HINT)
+            c.execute(f'CREATE OR ALTER VIEW ads.ord_v3_{name} AS SELECT * FROM dws.ord_v3_{name}')
+        c.execute("CREATE OR ALTER VIEW ads.ord_v3_calendar AS SELECT date_key AS DateKey,full_date AS Date,day_number AS Day,weekday_number AS Weekday,CONVERT(char(7),full_date,126) AS MonthKey FROM dwd.dim_date WHERE date_key BETWEEN 20250201 AND 20250430")
+        assert c.execute('SELECT COUNT(*) FROM ads.ord_v3_calendar').fetchval()==89
+        # Original wide March trace must match every existing column, including paths and UTC.
+        wide=rows(c,"SELECT * FROM ads.ord_v3_connections WHERE DateKey BETWEEN 20250301 AND 20250331")
+        baseline=json.loads((ROOT/'results/march_connections_baseline.json').read_text(encoding='utf-8'))
+        # Batch is a rebuild identifier; all business/trace fields must be identical.
+        def canon(rs):return {r['PairID']:{k:str(v) if v is not None else None for k,v in r.items() if k!='BatchID'} for r in rs}
+        assert canon(wide)==canon(baseline),'Wide March trace mismatch'
+        ops_new=rows(c,'SELECT * FROM ads.ord_v3_operations WHERE DateKey BETWEEN 20250301 AND 20250331')
+        ops_old=json.loads((ROOT/'results/march_operations_baseline.json').read_text(encoding='utf-8'))
+        key=lambda r:(r['DateKey'],r['AirlineKey'],r['Hour'],r['Direction'])
+        assert sorted(ops_new,key=key)==sorted(ops_old,key=key),'March operations mismatch'
+        c.commit()
+    except:
+        c.rollback();raise
+    c.autocommit=True
+    summary={
+        'source_rows':source_counts,'core_month_counts':core,'global_trusted_with_tail':trusted_count,
+        'candidates':len(output),'passed':len(passed),'march_exact_pair_and_trace_match':True,
+        'march_operations_exact_match':True,'golden_original_pair_set_match':True,
+        'old_facts_untouched':True,'window':CFG['months'],
+        'edge_limitation':'No January/May inputs; first/last visible legs are not asserted to have a complete external predecessor/successor.'}
+    summary['monthly_connections']=rows(c,"SELECT n.source_month AS MonthKey,COUNT(*) Candidates,SUM(CASE WHEN q.status='passed' THEN 1 ELSE 0 END) Passed,SUM(CASE WHEN p.source_month<>n.source_month THEN 1 ELSE 0 END) CrossMonth FROM dwd.ord_report_connection_v3 q JOIN dwd.fact_flight p ON p.flight_key=q.prev_flight_key JOIN dwd.fact_flight n ON n.flight_key=q.next_flight_key GROUP BY n.source_month"+HINT)
+    summary['monthly_operations']=rows(c,"SELECT LEFT(CONVERT(varchar(8),DateKey),6) MonthKey,Direction,SUM(FlightCount) Flights,SUM(DelaySampleCount) Samples,SUM(DelayedCount) Delayed,SUM(CancelledCount) Cancelled FROM ads.ord_v3_operations GROUP BY LEFT(CONVERT(varchar(8),DateKey),6),Direction")
+    summary['source_quality']=rows(c,'SELECT * FROM ads.ord_v3_source_quality')
+    cross=rows(c,"SELECT q.*,p.source_month PrevMonth,p.record_no PrevRow,n.source_month NextMonth,n.record_no NextRow,n.departure_date_key NextDateKey FROM dwd.ord_report_connection_v3 q JOIN dwd.fact_flight p ON p.flight_key=q.prev_flight_key JOIN dwd.fact_flight n ON n.flight_key=q.next_flight_key WHERE p.source_month<>n.source_month"+HINT)
+    dump('cross_month_pairs.json',cross);dump('acceptance.json',summary)
+    dump('monthly_defaults.json',{m:c.execute("SELECT TOP(1) PairID FROM ads.ord_v3_connections WHERE NextSourceMonth=? AND Status='passed' ORDER BY CASE WHEN PrevSourceMonth<>NextSourceMonth THEN 0 ELSE 1 END,PairID",m).fetchval() for m in source_counts})
+    with (ROOT/'results/candidates.csv').open('w',encoding='utf-8-sig',newline='') as f:
+        w=csv.writer(f);w.writerow(['PrevKey','NextKey','WindowMonth','OwnerMonth','Status','Planned','Actual','Difference','BlockerKey',*CHECKS]);w.writerows(output)
+    print(json.dumps(summary,ensure_ascii=False,default=str,indent=2))
+
+if __name__=='__main__':build()

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.157.json",
+  "name": "ORDSageLight-79aa47dc58.json",
+  "dataColors": [
+    "#267365",
+    "#B87928",
+    "#84A995",
+    "#B9554D",
+    "#697B70",
+    "#B6B196"
+  ],
+  "good": "#267365",
+  "neutral": "#B87928",
+  "bad": "#B9554D",
+  "maximum": "#267365",
+  "center": "#B7CFBE",
+  "minimum": "#EDF3EC",
+  "background": "#FFFFFF",
+  "foreground": "#293B34",
+  "tableAccent": "#267365",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Microsoft YaHei",
+      "fontSize": 28,
+      "color": "#293B34"
+    },
+    "title": {
+      "fontFace": "Microsoft YaHei",
+      "fontSize": 15,
+      "color": "#293B34"
+    },
+    "header": {
+      "fontFace": "Microsoft YaHei",
+      "fontSize": 11,
+      "color": "#293B34"
+    },
+    "label": {
+      "fontFace": "Microsoft YaHei",
+      "fontSize": 11,
+      "color": "#293B34"
+    }
+  }
+}

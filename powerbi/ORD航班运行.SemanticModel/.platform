@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ORD航班运行"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "670ebe77-062f-43d9-b467-fe8ca5fd77b9"
+  }
+}

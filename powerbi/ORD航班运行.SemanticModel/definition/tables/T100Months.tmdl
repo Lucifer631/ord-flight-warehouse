@@ -1,0 +1,35 @@
+table T100Months
+	lineageTag: fb786a68-26f7-56d8-92b8-415f6e455cf0
+
+	column MonthKey
+		dataType: int64
+		isHidden
+		lineageTag: c54039d4-260a-5a77-ba20-8c0e718c75ee
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	column MonthLabel
+		dataType: string
+		lineageTag: 66ea678c-3bef-5c1d-9503-abe68cf61b77
+		summarizeBy: none
+		sourceColumn: MonthLabel
+		sortByColumn: MonthKey
+
+	column DaysInMonth
+		dataType: int64
+		isHidden
+		lineageTag: da882668-5fa3-544f-952e-c270178224c4
+		summarizeBy: none
+		sourceColumn: DaysInMonth
+
+	partition T100Months = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="pbi_t100_v2_months"]}[Data]
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

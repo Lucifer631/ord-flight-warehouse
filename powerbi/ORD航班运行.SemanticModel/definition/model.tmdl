@@ -1,0 +1,31 @@
+model Model
+	culture: zh-CN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: zh-CN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Operations", "Connections", "Calendar", "Airlines", "SourceQuality", "Hours", "RawFields", "Directions", "T100Routes", "T100Months", "T100Carriers", "T100Airports", "ComparisonMonth", "ReportMonth"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Operations
+ref table Connections
+ref table Calendar
+ref table Airlines
+ref table SourceQuality
+ref table Hours
+ref table RawFields
+ref table Directions
+ref table T100Routes
+ref table T100Months
+ref table T100Carriers
+ref table T100Airports
+ref table ComparisonMonth
+ref table ReportMonth
+
+ref cultureInfo zh-CN
+

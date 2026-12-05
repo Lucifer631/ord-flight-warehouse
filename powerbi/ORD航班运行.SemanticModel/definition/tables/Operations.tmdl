@@ -1,0 +1,127 @@
+table Operations
+	lineageTag: ad36ae22-3b7e-516d-85ab-0089bde7c513
+
+	measure 航段量 = IF(HASONEVALUE(Directions[Direction]), COALESCE(CALCULATE(SUM(Operations[FlightCount]), TREATAS(VALUES(Directions[Direction]),Operations[Direction])), 0))
+		formatString: #,0
+		displayFolder: 运行指标
+		lineageTag: 07bc0a8b-13cb-529f-9e77-d9ae999fac76
+
+	measure 有效延误样本 = IF(HASONEVALUE(Directions[Direction]), COALESCE(CALCULATE(SUM(Operations[DelaySampleCount]), TREATAS(VALUES(Directions[Direction]),Operations[Direction])), 0))
+		formatString: #,0
+		displayFolder: 运行指标
+		lineageTag: ba177a63-e7ed-5894-918c-f3dee6f7fbd9
+
+	measure 延误航段 = IF(HASONEVALUE(Directions[Direction]), COALESCE(CALCULATE(SUM(Operations[DelayedCount]), TREATAS(VALUES(Directions[Direction]),Operations[Direction])), 0))
+		formatString: #,0
+		displayFolder: 运行指标
+		lineageTag: 51c94efc-83a8-5e96-9a46-e19635c37a43
+
+	measure 延误率 = DIVIDE([延误航段], [有效延误样本])
+		formatString: 0.0%
+		displayFolder: 运行指标
+		lineageTag: 3bbb3f9b-3ecd-5cb9-a071-3188b9b434fd
+
+	measure 取消航段 = IF(HASONEVALUE(Directions[Direction]), COALESCE(CALCULATE(SUM(Operations[CancelledCount]), TREATAS(VALUES(Directions[Direction]),Operations[Direction])), 0))
+		formatString: #,0
+		displayFolder: 运行指标
+		lineageTag: c8b833ad-74e3-5eda-aa25-dbb5a6be8cca
+
+	measure 取消率 = DIVIDE([取消航段], [航段量])
+		formatString: 0.0%
+		displayFolder: 运行指标
+		lineageTag: 87fd65bf-0df6-5c67-b8bb-e051421141ec
+
+	measure 平均延误分钟 = IF([有效延误样本] >= 30, DIVIDE(CALCULATE(SUM(Operations[DelaySum]), TREATAS(VALUES(Directions[Direction]),Operations[Direction])), [有效延误样本]))
+		formatString: 0.0
+		displayFolder: 运行指标
+		lineageTag: 1aea836a-dfe5-5a80-a5ec-10870b3cdce6
+
+	measure 运行视角 = SELECTEDVALUE(Directions[Direction], "请选择到港或离港")
+		displayFolder: 运行指标
+		lineageTag: ce937981-80dc-568e-a1b4-054fefd537d2
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 5a6aa4b7-94fe-5b57-8bd8-2ced262f5937
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column AirlineKey
+		dataType: int64
+		isHidden
+		lineageTag: 2a67654b-f8ef-53f7-a50a-3e3004b9cc44
+		summarizeBy: none
+		sourceColumn: AirlineKey
+
+	column Hour
+		dataType: int64
+		isHidden
+		lineageTag: 55cadb67-e53f-58a8-8c83-6a85f0c54a9f
+		summarizeBy: none
+		sourceColumn: Hour
+
+	column Direction
+		dataType: string
+		lineageTag: c17e3aed-1386-593d-b80b-17af6eff0cf6
+		summarizeBy: none
+		sourceColumn: Direction
+
+	column FlightCount
+		dataType: int64
+		isHidden
+		lineageTag: fd62ffd7-f212-5ade-9da4-bb8a29503623
+		summarizeBy: none
+		sourceColumn: FlightCount
+
+	column DelaySampleCount
+		dataType: int64
+		isHidden
+		lineageTag: 1fcd4062-f17d-5c13-a6de-dacd5f5222c3
+		summarizeBy: none
+		sourceColumn: DelaySampleCount
+
+	column DelayedCount
+		dataType: int64
+		isHidden
+		lineageTag: b1969555-bf68-5623-b2e3-6a6876fb674d
+		summarizeBy: none
+		sourceColumn: DelayedCount
+
+	column DelaySum
+		dataType: int64
+		isHidden
+		lineageTag: 489be1ec-5a05-574a-b64d-363881da45d1
+		summarizeBy: none
+		sourceColumn: DelaySum
+
+	column CancelledCount
+		dataType: int64
+		isHidden
+		lineageTag: 836eaba5-0764-527d-8987-cce786ca6a9c
+		summarizeBy: none
+		sourceColumn: CancelledCount
+
+	column DivertedCount
+		dataType: int64
+		isHidden
+		lineageTag: 8c56ff2a-d86a-5ef4-95cb-34017c735070
+		summarizeBy: none
+		sourceColumn: DivertedCount
+
+	column TrustedCount
+		dataType: int64
+		isHidden
+		lineageTag: c1fb8673-e8e1-50a1-aff3-b9885e6f24f9
+		summarizeBy: none
+		sourceColumn: TrustedCount
+
+	partition Operations = m
+		mode: import
+		source =
+				let
+				    Database = Sql.Database(".", "FlightDW_ORD_Dev", [CreateNavigationProperties=false, MaxDegreeOfParallelism=1]),
+				    Source = Database{[Schema="ads", Item="ord_v3_operations"]}[Data]
+				in
+				    Source
+

@@ -1,0 +1,104 @@
+{
+  "database": "FlightDW_ORD_Dev",
+  "cache": "one warmup, then repeated execution; no cache clearing",
+  "repeats": 3,
+  "sample_flights": null,
+  "queries": {
+    "departures": {
+      "median_ms": 836.644,
+      "samples_ms": [
+        832.9505000147037,
+        6053.976999974111,
+        836.6436999931466
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 341,
+        "sha256": "89ab9632fe98a01f5cb82f467ea3d4b3b156ce0ddb61594dac63299bbc1e4f00"
+      },
+      "io_messages": [],
+      "sql": "SELECT departure_date_key,airline_key,COUNT_BIG(*) flights,\n SUM(CONVERT(bigint,is_cancelled)) cancelled,SUM(CONVERT(bigint,COALESCE(dep_delay_minutes,0))) delay_sum\n FROM dwd.fact_flight WHERE origin_airport_key=(SELECT airport_key FROM dwd.dim_airport WHERE airport_code='ORD')\n AND departure_date_key BETWEEN 20250301 AND 20250331 GROUP BY departure_date_key,airline_key OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)"
+    },
+    "arrivals": {
+      "median_ms": 804.631,
+      "samples_ms": [
+        804.6313999802805,
+        786.5157999913208,
+        890.273899975
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 341,
+        "sha256": "644e8803f6ae9275cd8bea65a2134d22ea6b7e521e62e63ef374e5930a557e14"
+      },
+      "io_messages": [],
+      "sql": "SELECT arrival_date_key,airline_key,COUNT_BIG(*) flights,\n SUM(CONVERT(bigint,is_cancelled)) cancelled,SUM(CONVERT(bigint,COALESCE(arr_delay_minutes,0))) delay_sum\n FROM dwd.fact_flight WHERE dest_airport_key=(SELECT airport_key FROM dwd.dim_airport WHERE airport_code='ORD')\n AND arrival_date_key BETWEEN 20250301 AND 20250331 GROUP BY arrival_date_key,airline_key OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)"
+    },
+    "tail_trace": {
+      "median_ms": 1159.268,
+      "samples_ms": [
+        1164.9102999945171,
+        1159.2682000191417,
+        1144.2337000044063
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 69,
+        "sha256": "ed537e22c24d0eb1d23bbcc0ca49cf004ee6207859fdc8e366eb803b429002d6"
+      },
+      "io_messages": [],
+      "sql": "SELECT source_month,record_no,flight_key,origin_airport_key,dest_airport_key,actual_departure_utc\n FROM dwd.fact_flight WHERE tail_number=(SELECT TOP(1) TailNumber FROM dws.ord_v3_connections\n WHERE Status='passed' ORDER BY PairID) AND actual_departure_utc>='2025-03-01' AND actual_departure_utc<'2025-04-01' OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)"
+    },
+    "connection_filter": {
+      "median_ms": 50.332,
+      "samples_ms": [
+        52.85079998429865,
+        50.3315000096336,
+        31.52280001086183
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 1,
+        "sha256": "c96933f6ae47b278ef57b7e30c1c49fb0eadc589ea8e124b4c5833793ac6156c"
+      },
+      "io_messages": [],
+      "sql": "SELECT owner_month,status,COUNT_BIG(*) candidates,SUM(CONVERT(bigint,actual_turn_minutes)) actual_minutes\n FROM dwd.ord_report_connection_v3 WHERE owner_month='2025-03' AND status='passed' GROUP BY owner_month,status OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)"
+    },
+    "capacity": {
+      "median_ms": 3.175,
+      "samples_ms": [
+        6.961699982639402,
+        3.1747999892104417,
+        3.079499991144985
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 43,
+        "sha256": "d91526a16dff14b071caf3cd11040046360dcb131cd9ee0d34403c08f5a1ca62"
+      },
+      "io_messages": [],
+      "sql": "SELECT MonthKey,CarrierKey,Direction,SUM(PerformedDepartures) flights\n FROM dws.t100_v2_report_routes WHERE MonthKey=202503 GROUP BY MonthKey,CarrierKey,Direction OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)"
+    }
+  },
+  "version": "Microsoft SQL Server 2019 (RTM) - 15.0.2000.5 (X64) \n\tSep 24 2019 13:48:23 \n\tCopyright (C) 2019 Microsoft Corporation\n\tDeveloper Edition (64-bit) on Windows 10 Home China 10.0 <X64> (Build 26200: )\n"
+}

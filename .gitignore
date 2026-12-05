@@ -1,0 +1,17 @@
+config.local.json
+.venv/
+.deps/
+__pycache__/
+*.py[cod]
+.pbi/
+**/.pbi/
+**/data/
+**/results/
+handoff/
+*.bak
+*.mdf
+*.ldf
+*.pbix
+*.zip
+*.parquet
+*.csv

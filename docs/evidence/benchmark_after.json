@@ -1,0 +1,109 @@
+{
+  "database": "FlightDW_ORD_Dev",
+  "cache": "one warmup, then repeated execution; no cache clearing",
+  "repeats": 3,
+  "sample_flights": null,
+  "queries": {
+    "departures": {
+      "median_ms": 22.324,
+      "samples_ms": [
+        21.794900007080287,
+        27.783700003055856,
+        22.323899989714846
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 341,
+        "sha256": "89ab9632fe98a01f5cb82f467ea3d4b3b156ce0ddb61594dac63299bbc1e4f00"
+      },
+      "io_messages": [],
+      "sql": "SELECT departure_date_key,airline_key,COUNT_BIG(*) flights,\n SUM(CONVERT(bigint,is_cancelled)) cancelled,SUM(CONVERT(bigint,COALESCE(dep_delay_minutes,0))) delay_sum\n FROM dwd.fact_flight WHERE origin_airport_key=(SELECT airport_key FROM dwd.dim_airport WHERE airport_code='ORD')\n AND departure_date_key BETWEEN 20250301 AND 20250331 GROUP BY departure_date_key,airline_key OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)",
+      "speedup": 37.48
+    },
+    "arrivals": {
+      "median_ms": 20.429,
+      "samples_ms": [
+        31.49879997363314,
+        20.428899995749816,
+        16.603900003246963
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 341,
+        "sha256": "644e8803f6ae9275cd8bea65a2134d22ea6b7e521e62e63ef374e5930a557e14"
+      },
+      "io_messages": [],
+      "sql": "SELECT arrival_date_key,airline_key,COUNT_BIG(*) flights,\n SUM(CONVERT(bigint,is_cancelled)) cancelled,SUM(CONVERT(bigint,COALESCE(arr_delay_minutes,0))) delay_sum\n FROM dwd.fact_flight WHERE dest_airport_key=(SELECT airport_key FROM dwd.dim_airport WHERE airport_code='ORD')\n AND arrival_date_key BETWEEN 20250301 AND 20250331 GROUP BY arrival_date_key,airline_key OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)",
+      "speedup": 39.39
+    },
+    "tail_trace": {
+      "median_ms": 106.065,
+      "samples_ms": [
+        106.06520000146702,
+        102.34499999205582,
+        109.35990000143647
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 69,
+        "sha256": "ed537e22c24d0eb1d23bbcc0ca49cf004ee6207859fdc8e366eb803b429002d6"
+      },
+      "io_messages": [],
+      "sql": "SELECT source_month,record_no,flight_key,origin_airport_key,dest_airport_key,actual_departure_utc\n FROM dwd.fact_flight WHERE tail_number=(SELECT TOP(1) TailNumber FROM dws.ord_v3_connections\n WHERE Status='passed' ORDER BY PairID) AND actual_departure_utc>='2025-03-01' AND actual_departure_utc<'2025-04-01' OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)",
+      "speedup": 10.93
+    },
+    "connection_filter": {
+      "median_ms": 13.296,
+      "samples_ms": [
+        21.413300011772662,
+        13.037600001553074,
+        13.296399993123487
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 1,
+        "sha256": "c96933f6ae47b278ef57b7e30c1c49fb0eadc589ea8e124b4c5833793ac6156c"
+      },
+      "io_messages": [],
+      "sql": "SELECT owner_month,status,COUNT_BIG(*) candidates,SUM(CONVERT(bigint,actual_turn_minutes)) actual_minutes\n FROM dwd.ord_report_connection_v3 WHERE owner_month='2025-03' AND status='passed' GROUP BY owner_month,status OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)",
+      "speedup": 3.79
+    },
+    "capacity": {
+      "median_ms": 4.024,
+      "samples_ms": [
+        11.278799996944144,
+        2.728600025875494,
+        4.024299996672198
+      ],
+      "logical_reads": [
+        null,
+        null,
+        null
+      ],
+      "fingerprint": {
+        "rows": 43,
+        "sha256": "d91526a16dff14b071caf3cd11040046360dcb131cd9ee0d34403c08f5a1ca62"
+      },
+      "io_messages": [],
+      "sql": "SELECT MonthKey,CarrierKey,Direction,SUM(PerformedDepartures) flights\n FROM dws.t100_v2_report_routes WHERE MonthKey=202503 GROUP BY MonthKey,CarrierKey,Direction OPTION(MAXDOP 1,MAX_GRANT_PERCENT=1,LOOP JOIN)",
+      "speedup": 0.79
+    }
+  },
+  "version": "Microsoft SQL Server 2019 (RTM) - 15.0.2000.5 (X64) \n\tSep 24 2019 13:48:23 \n\tCopyright (C) 2019 Microsoft Corporation\n\tDeveloper Edition (64-bit) on Windows 10 Home China 10.0 <X64> (Build 26200: )\n"
+}
